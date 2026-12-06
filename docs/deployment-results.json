@@ -76,5 +76,42 @@
     "Genuine member contributions and peer review",
     "Presentation dataset quota and class-sheet URL",
     "Actual Xendit sandbox credentials, checkout and provider transaction evidence"
-  ]
+  ],
+  "presentation_readiness_recheck": {
+    "checked_date": "2026-12-06",
+    "live_read_checks": {
+      "/api/dashboard": {
+        "status": 200,
+        "members": 0,
+        "loans": 0,
+        "balance": 0,
+        "paid": 0
+      },
+      "/api/members": {
+        "status": 200,
+        "count": 0
+      },
+      "/api/loan-applications": {
+        "status": 200,
+        "count": 0
+      },
+      "/api/loans": {
+        "status": 200,
+        "count": 0
+      },
+      "/api/holidays/2026": {
+        "status": 200,
+        "count": 18,
+        "sources": [
+          {
+            "provider": "Nager.Holidays v4",
+            "source": "live",
+            "warning": "",
+            "year": 2026
+          }
+        ]
+      }
+    },
+    "submission_status": "CONDITIONAL: live sample quotas, actual sandbox provider proof, authentic contributions and presentation tasks remain pending."
+  }
 }
