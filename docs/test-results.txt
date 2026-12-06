@@ -40,6 +40,9 @@ test_reconciles_principal (test_contract.CalculationContract.test_reconciles_pri
 test_zero_final_balance (test_contract.CalculationContract.test_zero_final_balance) ... ok
 test_zero_interest (test_contract.CalculationContract.test_zero_interest) ... ok
 test_zero_months (test_contract.CalculationContract.test_zero_months) ... ok
+test_identifier_collision_rolls_back_the_entire_business_batch (test_hosted_samples.HostedSampleTests.test_identifier_collision_rolls_back_the_entire_business_batch) ... ok
+test_interrupted_pipeline_resumes_without_duplicating_business_records (test_hosted_samples.HostedSampleTests.test_interrupted_pipeline_resumes_without_duplicating_business_records) ... ok
+test_preserves_existing_records_and_password_hashes_and_runs_once (test_hosted_samples.HostedSampleTests.test_preserves_existing_records_and_password_hashes_and_runs_once) ... ok
 test_acquire_positive_negative_boundary (test_pipeline.PipelineStages.test_acquire_positive_negative_boundary) ... ok
 test_clean_positive_negative_boundary (test_pipeline.PipelineStages.test_clean_positive_negative_boundary) ... ok
 test_failed_run_is_recorded (test_pipeline.PipelineStages.test_failed_run_is_recorded) ... ok
@@ -80,6 +83,6 @@ test_payment_verification_timeout_retriable (test_services.IntegrationTests.test
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 110.577s
+Ran 83 tests in 19.942s
 
 OK
