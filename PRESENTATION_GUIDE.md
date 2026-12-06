@@ -110,7 +110,9 @@ Locally passed: **80 unit tests and 16 grouped browser checks**. Browser checks 
 
 The PDF additionally requires **20 sample users per actual role and 20+ main records**. A clean normal database does not meet that quota. Optional separate preparation is in [README section 12](README.md#12-database-setup-and-sample-data); use it only when preparing for class.
 
-**External work pending:** actual repository and genuine contributions; persistent hosted storage; public Vercel URL and persistence checks; actual sandbox proof if required. Local checks do not establish deployment. Confirm full contributor names and presentation schedule with the instructor.
+Repository: [elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). [Actual GitHub CI proof](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14.
+
+**External work pending:** genuine group contributions and peer-reviewed PRs; persistent hosted storage; public Vercel URL and persistence checks; actual sandbox proof if required. Local checks do not establish deployment. Confirm full contributor names and presentation schedule with the instructor.
 
 ## 8. Practice answers
 

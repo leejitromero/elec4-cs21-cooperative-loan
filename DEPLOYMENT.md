@@ -72,7 +72,7 @@ Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backen
 
 ## 6. Complete submission details
 
-Put the actual HTTPS URL in README, repository About and the class sheet. Add confirmed contributors, real CI runs and actual hosted screenshots. Record limits encountered on your own Vercel/Turso plan; none have been encountered by this local build because it has not been deployed. Rehearse on the public URL. External accounts, real cloud connectivity and sandbox proof remain pending until you perform these steps.
+Put the actual HTTPS URL in README, repository About and the class sheet. Add confirmed contributors and actual hosted screenshots. The initial successful Python 3.11/3.14 CI run is linked from README section 13. Record limits encountered on your own Vercel/Turso plan; none have been encountered by this local build because it has not been deployed. Rehearse on the public URL. External accounts, real cloud connectivity and sandbox proof remain pending until you perform these steps.
 
 ## 7. Xendit sandbox setup and proof
 

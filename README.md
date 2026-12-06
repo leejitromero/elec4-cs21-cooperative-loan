@@ -1,5 +1,7 @@
 # 1. Coop Ledger · ELEC4 CS-21
 
+[![Python verification](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions)
+
 **Cooperatives Loan Amortization and Member Ledger** — a Python application for member records, share capital, reviewed loan applications, amortization, payments and delinquent reporting.
 
 **Live URL: pending actual deployment.** Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
@@ -330,6 +332,8 @@ python -m pytest -q
 
 The updated pinned runtime passed **80 unittest tests**. The pytest runner also passed 80 tests and 48 subtests. Coverage includes every stage's positive/negative/boundary behavior, inherited and overridden stage methods, monetary invariants and month-end dates, every custom exception, role/ownership restrictions, CRUD, immediate new-user login, duplicate references, full settlement, durable pipeline logs, holiday caching/failures, server-derived checkout amounts, provider failure, webhook verification, canceled/expired sessions and duplicate deliveries. External calls in unit tests are mocked; no unittest requires internet access.
 
+The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
+
 Actual output: [test-results.txt](docs/test-results.txt), [test screenshot](loan_app/static/evidence/tests.png), [browser-results.json](docs/browser-results.json). Browser evidence exercises sixteen grouped checks with no JavaScript exceptions or server 5xx responses, at desktop 1440×1000 and phone 390×844, with additional overflow checks at 768, 1024 and 1280 pixels. Table content scrolls within its container; page layout remains within each viewport. Browser automation is functional verification, not a formal accessibility certification.
 
 Optional screenshot regeneration uses Python Playwright and an installed Chrome browser:
@@ -376,7 +380,7 @@ Shared contract results: [before](docs/comparison-before-tests.txt), [after](doc
 
 ## 16. AI usage disclosure
 
-OpenAI Codex helped inspect the supplied ZIP and requirements PDF, identify gaps, implement improvements, create a separate first-pass comparison artifact, write tests/docs and capture genuine local browser evidence. The `codex-dev-workflows:feature-development` skill and its Python guidance structured implementation and verification. Python pypdf extracted the supplied guide; Python Playwright exercised the local UI. Official Nager.Holidays, python-holidays, Xendit, Vercel and Turso documentation was checked. The clean-start revision separates optional fixtures from normal initialization, adds explicit manual review buttons and labeled sign out, and simplifies the guides around six core files. The CS-21 alignment adds share capital, application review, dated delinquency reporting, pytest support and Vercel storage configuration. Additional review added explicit fallback provenance, payment reconciliation, strict input checks, Philippine business dates and deployment preflight checks. No Node.js backend, data processor or test runner was used.
+OpenAI Codex helped inspect the supplied ZIP and requirements PDF, identify gaps, implement improvements, create a separate first-pass comparison artifact, write tests/docs and capture genuine local browser evidence. The `codex-dev-workflows:feature-development` skill and its Python guidance structured implementation and verification. The `codex-dev-workflows:pre-release-review` skill guided the GitHub publication audit, credential exclusions and readiness checks. Python pypdf extracted the supplied guide; Python Playwright exercised the local UI. Official Nager.Holidays, python-holidays, Xendit, Vercel and Turso documentation was checked. The clean-start revision separates optional fixtures from normal initialization, adds explicit manual review buttons and labeled sign out, and simplifies the guides around six core files. The CS-21 alignment adds share capital, application review, dated delinquency reporting, pytest support and Vercel storage configuration. Additional review added explicit fallback provenance, payment reconciliation, strict input checks, Philippine business dates and deployment preflight checks. No Node.js backend, data processor or test runner was used.
 
 AI-assisted code must be reviewed, understood and explained by the group. This README does not assert that AI-generated work constitutes an individual member's own authored contribution. The group must disclose assistance as required and answer the defense independently.
 
