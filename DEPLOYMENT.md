@@ -6,7 +6,7 @@
 
 - Vercel project: `leejit-romero-s-projects/elec4-cs21-cooperative-loan`; GitHub repository connected, root `./`, production branch `main`.
 - Turso organization: `leejitromero`; group `coop-ledger`; database `elec4-cs21-cooperative-loan`; engine `tursodb`; region `aws-ap-southeast-1`.
-- Normal cloud starts with one admin and no operational records. Its initial login matches the original local `instance/admin-credentials.txt`. Fresh ZIP installs create a different local password. Never commit, screenshot or share the password file publicly.
+- Original cloud bootstrap started empty. The requested hosted presentation dataset was later added once: 20 sample admins plus the preserved owner, 20 members and 20+ records per main table. Owner login still matches original `instance/admin-credentials.txt`; sample logins are private in Downloads/CoopLedger_Sample_Accounts.txt. Fresh ZIP installs create a different local password. Never commit or publicly show passwords.
 - Production settings are in Vercel Environment Variables. The session key, database token and admin password are sensitive values. The owner explicitly authorized their transfer. An ignored local recovery copy is `instance/cloud-production.env`; do not copy it into the deployed source or public repository.
 - The application database token was issued for 365 days on 6 December 2026. Before expiry, issue a replacement for this database, update `TURSO_AUTH_TOKEN` in Vercel and the private recovery copy, redeploy and verify `/health` plus login. Do not regenerate `FLASK_SECRET` during routine redeploys.
 - `vercel.json` allows automatic Git deployments only from `main`. Review and merge changes through genuine member review. Other branches need a separate preview database before preview deployments are enabled; production secrets are only configured for Production.
@@ -71,7 +71,7 @@ Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backen
 
 ## 5. Verify the actual live workflows
 
-1. Open `/health`, manually log in as admin and confirm the clean initial state. After registration, verify the member login as well. Sign out between accounts. If submitting a dataset with the PDF minimums, separately verify 20+ users per actual role and 20+ main records on the actual presentation database; a clean workspace does not meet this quota.
+1. Open `/health`, manually log in as admin and confirm the intended dataset: a new provision starts empty; this live project already has its explicitly loaded presentation samples. After registration, verify the member login as well. Sign out between accounts. If submitting a dataset with the PDF minimums, separately verify 20+ users per actual role and 20+ main records on the actual presentation database; a clean workspace does not meet this quota.
 2. Register a fictional member. Post share capital, then a withdrawal within its dated balance. Confirm its running balance and that it does not change loan payments.
 3. Sign in as that member and submit a loan application. Sign in as officer, review the terms and approve it. Confirm exactly one linked loan. Reject another request with a reason and confirm no loan is created.
 4. Preview amortization, post a test manual payment, and compare detail/report/CSV balances. Demonstrate invalid values and protected history. Use a separate member with no capital/application/loan history for deletion.
@@ -84,7 +84,9 @@ Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backen
 
 ## 6. Complete submission details
 
-The actual HTTPS URL is recorded in README and repository About, and hosted screenshots are included. Add the URL to the class sheet, confirm contributors, complete genuine peer review and rehearse on the public URL. The initial successful Python 3.11/3.14 CI run is linked from README section 13. No paid upgrade was needed: the actual setup issues were Turso engine opt-in and the local Windows cache scan, both resolved as described above. Xendit sandbox credentials and transaction evidence remain pending. The clean live workspace does not satisfy the PDF sample-count quota; prepare the required class dataset separately as agreed by the group.
+The actual URL is in README/repository About; hosted screenshots and sample quotas are verified. Add the URL to the class sheet, confirm individual contributions, complete genuine peer review and rehearse. The three supplied team names appear in app credits. No paid upgrade was needed. Turso engine opt-in and the Windows cache scan were resolved during setup. Xendit sandbox credentials and actual provider evidence remain pending; SIMULATED checkout fixtures do not satisfy that proof requirement.
+
+Hosted samples were loaded with `scripts.seed.seed_hosted_samples`, after a verified private pre-load backup. Original accounts/history are preserved. A repeated call does not duplicate or refill completed data; an interrupted pipeline phase resumes from saved checkpoints. The explicit CLI is `python -m scripts.seed --hosted-samples` with the intended remote settings already configured. Never reset/reseed the production ledger for routine deployments. Verification: 21 admins, 20 members, 20 capital entries, 27 applications, 20 loans/payments/checkout fixtures, 20 pipeline records and 20 actual pipeline runs.
 
 For rollback, open this project's Vercel Deployments page and redeploy a previously verified source deployment to Production, then check `/health` and manual login. Keep the same database and stable session settings. Redeploying application code does not undo ledger writes; do not delete or reseed the hosted database as a rollback step. If a future code change alters the schema, prepare and verify its database backup and migration separately first.
 
@@ -110,4 +112,4 @@ Capture the following **from your own deployed system** and link the files from 
 - `GET /api/loans/<id>/payment-requests` showing COMPLETED and `GET /api/loans/<id>/payments` showing the matching reference.
 - Failure/cancellation/expiry behavior with no additional ledger credit.
 
-The optional separate presentation dataset includes 20 `SIMULATED` request fixtures. These are only sample database rows. They were not sent to Xendit and must not be presented as proof of provider confirmation.
+Both the separate local presentation dataset and the current hosted samples include 20 `SIMULATED` request fixtures. These are only sample database rows. They were not sent to Xendit and must not be presented as proof of provider confirmation.

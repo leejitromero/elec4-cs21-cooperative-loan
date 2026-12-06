@@ -6,7 +6,7 @@
 
 **Live system: [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app)** — deployed on 6 December 2026. Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
 
-Normal startup is clean: one administrator and no preloaded members, applications, loans or payments. Login and approval are manual. The live deployment has saved browser and cloud verification evidence. Genuine team contributions, peer review, the class presentation dataset and a credentialed Xendit sandbox demonstration remain outstanding. The remaining steps are in [DEPLOYMENT.md](DEPLOYMENT.md) and section 17 below.
+Fresh local startup creates one administrator and no operational records. The live deployment now contains the explicitly requested fictional presentation dataset: 20 sample admins plus the preserved owner admin, 20 members, 20 loans and 20+ records in every main table. Login and approval remain manual; restarting never reloads samples. Genuine team contributions, peer review and a configured Xendit sandbox demonstration remain outstanding. See [DEPLOYMENT.md](DEPLOYMENT.md) and section 17.
 
 New user? Start with the [complete user guide](USER_GUIDE.md) for login accounts, password location, sign out, and every officer/member workflow.
 
@@ -50,7 +50,7 @@ The model is fixed-payment, monthly, reducing balance: `A = P*r/(1-(1+r)**(-n))`
 
 ## 3. Features and screenshots
 
-- Manual admin/member sign-in, database roles and hashed passwords; one administrator on a clean start. Optional presentation fixtures stay separate. Bookkeepers and loan officers use the officer workspace.
+- Manual admin/member sign-in, database roles and hashed passwords; one administrator on a fresh local start. Hosted presentation records are explicitly loaded once. Bookkeepers and loan officers use the officer workspace.
 - Member registration with immediate login access, editing, search and protected deletion.
 - Share-capital contributions and withdrawals with dated running balances and overdraw protection.
 - Member loan applications with officer approval/rejection and preserved decision history.
@@ -289,7 +289,7 @@ erDiagram
 
 Admin users have no member link. Members have at most one login. Foreign keys, unique references and immediate write transactions protect history and balance checks. Operational money is computed with Decimal and normalized to cents; this bounded academic app persists numeric values as SQLite REAL. Production financial storage should use integer minor units or fixed-scale decimals.
 
-**Optional school dataset — do not run for normal empty operation.** The PDF requires 20 users per actual authorization role and 20+ main records. A clean one-admin workspace does **not** meet that data quota. This command prepares a separate local database only when you need it:
+**Separate local presentation dataset.** The PDF requires 20 users per actual authorization role and 20+ main records; the current hosted samples below meet that quota. A fresh one-admin workspace does **not** meet it. This optional command prepares a separate local database for rehearsal:
 
 ```powershell
 python -m scripts.seed --samples
@@ -304,6 +304,12 @@ python -m scripts.preflight --presentation
 | members, share_entries, loan_applications, loans, payments | 0 each | 20 each |
 | payment_requests | 0 | 20 SIMULATED rows; never provider proof |
 | pipeline_records, pipeline_runs | 0 each | 20 each, from actual fixture processing |
+
+**Hosted dataset, verified 6 December 2026:** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. Original records and owner password hash were preserved; a private pre-load backup is under ignored `instance/backups/`.
+
+Hosted sample emails: `officer01@coop.example` through `officer20@coop.example`, and `member01@coop.example` through `member20@coop.example`. Generated passwords are in private `Downloads/CoopLedger_Sample_Accounts.txt` and ignored `instance/hosted-sample-credentials.txt`; never commit them. The original owner still uses `admin-credentials.txt`.
+
+For a deliberately configured remote database, `python -m scripts.seed --hosted-samples` adds this dataset once without replacing existing users/history. Load the intended remote settings securely first; this option refuses a local-only database. It has collision rollback and a resumable pipeline checkpoint. Normal startup and the default seed command do not add samples. Each of the 20 pipeline fixture runs processes actual input; logs are not copied. Current sample counts are recorded in [deployment evidence](docs/deployment-results.json).
 
 Presentation files: `instance/presentation.db` and `instance/presentation-credentials.txt`. The first credential line is the sample-admin password, second is sample-member password. Sample emails are `admin@coop.demo`, `admin2@coop.demo` through `admin20@coop.demo`, and `member1@coop.demo` through `member20@coop.demo`. All names/contacts are fictional; passwords stay outside source and ZIP. Normal startup never selects this database automatically.
 
@@ -330,7 +336,7 @@ python -m scripts.smoke_server
 python -m pytest -q
 ```
 
-The updated pinned runtime passed **80 unittest tests**. The pytest runner also passed 80 tests and 48 subtests. Coverage includes every stage's positive/negative/boundary behavior, inherited and overridden stage methods, monetary invariants and month-end dates, every custom exception, role/ownership restrictions, CRUD, immediate new-user login, duplicate references, full settlement, durable pipeline logs, holiday caching/failures, server-derived checkout amounts, provider failure, webhook verification, canceled/expired sessions and duplicate deliveries. External calls in unit tests are mocked; no unittest requires internet access.
+The updated runtime passed **83 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
 
 The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
 
@@ -347,13 +353,13 @@ The browser checker starts with one admin and zero preloaded records, exercises 
 
 ## 14. Deployment
 
-**Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), with Python 3.14, Flask on Vercel and a provisioned Turso-engine database in Singapore. The [public health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. The cloud starts with one admin and no demo members, loans or payments. Existing local admin credentials also work on this deployment; passwords remain outside Git and the ZIP. New ZIP installations generate a separate local password.
+**Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14, Flask and Turso in Singapore. The [health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. Hosted presentation records were explicitly added after initial clean setup. The owner admin login is unchanged; passwords remain outside Git and ZIP. Fresh ZIP installations generate a separate local password. Visible app branding is Coop Ledger, with the three supplied team names in the footer; course labels remain in submission documentation.
 
 The dedicated GitHub repository is connected to Vercel. `vercel.json` selects Flask, the Singapore function region and automatic production deployment from `main`. Other branches do not automatically deploy; configure a separate preview database before enabling previews. `app.py` is the serverless entry point, and the build prepares CDN assets from `loan_app/static/`. `.vercelignore` excludes credentials, runtime databases, environments and development dependencies from CLI uploads.
 
-Actual hosted browser checks passed manual admin login/logout, the clean dashboard, protected pages and responsive layouts at 320, 390, 768 and 1280 pixels, with no JavaScript exceptions or server 5xx responses. Live evidence: [login](loan_app/static/evidence/live-login.png), [desktop](loan_app/static/evidence/live-desktop.png), [phone](loan_app/static/evidence/live-mobile.png). See [deployment evidence](docs/deployment-results.json) for the scope of hosted checks, isolated cloud integration and persistence verification.
+Actual hosted browser checks passed original admin and sample officer/member login, logout, role isolation, populated dashboard, pending requests, delinquency/CSV and responsive layouts at 320, 390, 768 and 1440 pixels, with no JavaScript exceptions or server 5xx responses. Live evidence: [login](loan_app/static/evidence/live-login.png), [desktop](loan_app/static/evidence/live-desktop.png), [phone](loan_app/static/evidence/live-mobile.png). See [deployment evidence](docs/deployment-results.json) for the scope of hosted checks, isolated cloud integration and persistence verification.
 
-Follow [DEPLOYMENT.md](DEPLOYMENT.md) for repeatable setup, maintenance and rollback. The Vercel account uses Hobby and Turso uses the free Starter plan with overages disabled. Xendit credentials and a real sandbox transaction remain pending; normal admin-posted payments work independently. Each group member's authentic contributions and peer review, the class-sheet URL and the PDF presentation dataset remain the group's submission work. [Official Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), and [official remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) for maintenance and rollback. Vercel uses Hobby; Turso uses free Starter with overages disabled. Hosted sample quotas are met. Xendit credentials/provider proof, each member's authentic contributions and peer review, the class-sheet link and final rehearsal remain pending. Manual admin-posted payments work independently. [Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
 
 ## 15. AI first pass versus engineered comparison
 
@@ -369,7 +375,7 @@ The exact short prompt and accepted baseline live in [ai-slop/PROMPT.md](ai-slop
 | Accessibility | Sparse labels and focus support | Labels, focus cues, skip link and live regions |
 | Responsiveness | Fixed desktop width | Responsive phone layout and contained table scrolling |
 | Performance | Static placeholder metrics | Database-backed metrics and cached holiday results |
-| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 80-test suite passes |
+| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 83-test suite passes |
 | Documentation | No operational guide | 17-section README and saved evidence |
 
 Desktop: [before](loan_app/static/evidence/before-desktop.png) / [after](loan_app/static/evidence/after-desktop.png). Phone: [before](loan_app/static/evidence/before-mobile.png) / [after](loan_app/static/evidence/after-mobile.png). Feature: [before](loan_app/static/evidence/feature-before.png) / [after](loan_app/static/evidence/feature-after.png). View the side-by-side [/compare](http://127.0.0.1:5001/compare) page.

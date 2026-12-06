@@ -1,6 +1,6 @@
 # Paano gamitin ang Coop Ledger
 
-Normal workspace: **isang admin, walang naka-load na members, loans o payments.** Walang automatic login o approval. Kayo ang maglalagay ng records.
+**Live workspace:** may 20 fictional sample members, loans at payments, at pending applications para sa presentation. May 20 sample admin accounts bukod sa original owner admin. Sample logins: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Fresh local installs start empty. Walang automatic login, approval o sample reload.
 
 ## 1. Buksan at mag-login
 
@@ -125,8 +125,8 @@ Nasa **instance/cooperative.db** ang local records. Panatilihin ang buong `insta
 
 ## 7. School submission
 
-Implemented at locally tested ang limang CS-21 core features. May hiwalay na PDF requirement na **20 sample users bawat role at 20+ main records**. Hindi iyon natutugunan ng sadyang empty daily workspace.
+Implemented at tested ang limang core features. Natugunan na rin online ang **20 sample users bawat role at 20+ records bawat main table**. May 21 admins total dahil pinanatili ang original owner. Checkout fixture rows are SIMULATED; hindi sila actual provider-payment proof.
 
-Walang samples sa normal startup. Kapag kailangan na sa class preparation, may **optional separate presentation-database command** sa [README section 12](README.md#12-database-setup-and-sample-data). Hindi nito pinapalitan ang normal database. Huwag muna itong patakbuhin kung malinis na workspace ang gusto ninyo.
+Explicit one-time preparation ang hosted dataset; hindi ito niloload ulit sa startup. May separate local presentation option din sa [README section 12](README.md#12-database-setup-and-sample-data). Hiwalay ang local at online data. Your original admin password is unchanged.
 
 Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa hosting maintenance: [DEPLOYMENT.md](DEPLOYMENT.md). Live na ang public deployment; hindi pa configured ang actual Xendit sandbox checkout. Manual admin payment posting ang normal flow.

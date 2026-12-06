@@ -4,6 +4,8 @@
 
 Readiness check: **6 December 2026**
 
+**Team:** Jit Lee S. Romero · Kentwinsley R. Maravilla · Cristopher T. Domantay
+
 Live: <https://elec4-cs21-cooperative-loan.vercel.app>
 
 GitHub: <https://github.com/leejitromero/elec4-cs21-cooperative-loan>
@@ -21,12 +23,12 @@ Practice guide ito, hindi advance copy ng actual questions. Ayon sa course PDF, 
 | Limang CS-21 core features | Implemented at tested | Final hosted end-to-end rehearsal |
 | Vercel HTTPS deployment | Verified | I-check ulit bago presentation |
 | Persistent cloud database | Turso; survived redeployment | Ingatan ang settings; huwag i-reset |
-| Admin/member accounts at permissions | Implemented; live admin login/logout verified | Existing sample logins para sa panel |
-| Tests | Latest verified CI: 80 tests; Python 3.11/3.14 checks passed | Run unittest live sa presentation PC |
+| Admin/member accounts at permissions | Original admin, sample officer/member login, role isolation at logout verified online | Private sample account file ihanda para sa panel |
+| Tests | 83 tests pass; Python 3.11/3.14 CI checks passed | Run unittest live sa presentation PC |
 | Holiday API | Latest live check returned 18 PH holidays for 2026 | Ipakita ang actual source/fallback label |
 | Pipeline, REST API, architecture, before/after | Implemented with diagrams/evidence | Show pages, endpoints at run logs |
 | README | 17 required sections present | Final contributor ownership/details |
-| Required live sample data | **Pending: current live members, applications at loans are 0** | 20 admins + 20 members; 20+ rows bawat main table online |
+| Required live sample data | **Verified online:** 20 sample admins + original owner, 20 members; 20+ rows bawat main table | Fictional records only; preserve actual history |
 | Xendit sandbox payment/proof | **Pending: implementation/mocked tests exist; actual provider not configured** | Test account/keys, webhook, actual success/failure/cancellation evidence |
 | Real group contributions at peer review | **Pending completion** | Sariling work/commits ng bawat member; ibang member ang reviewer |
 | Class-sheet URL, slides at rehearsal | **Group action pending** | Remarks link, confirmed slot, timed practice |
@@ -35,7 +37,7 @@ Five core features: **member records/share capital; configurable loan applicatio
 
 Para sa CS-21, huwag basta tawaging optional ang payment-provider requirement: ang PDF case table ay may loan payments via Xendit/HitPay, at section 8 ang sandbox rules. Manual payment posting alone is not proof of online provider integration.
 
-Status sources: actual code, [deployment evidence](docs/deployment-results.json), [latest verified CI](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47627191352), at bagong read-only live check. Course requirements: supplied PDF pages 1–5, 10–11, 17–21 at 23–24. School checklist ang PDF; actual behavior ay kinumpirma sa code/checks.
+Status sources: actual code, [deployment evidence](docs/deployment-results.json), [latest verified CI](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47630551868), at bagong read-only live check. Course requirements: supplied PDF pages 1–5, 10–11, 17–21 at 23–24. School checklist ang PDF; actual behavior ay kinumpirma sa code/checks.
 
 ## 2. One-minute explanation
 
@@ -69,7 +71,9 @@ Status sources: actual code, [deployment evidence](docs/deployment-results.json)
 
 **Dalawang actual authorization roles:** `admin` at `member`. Bookkeeper at loan officer share the admin workspace. Huwag mag-claim ng separate permissions para sa kanila kung wala sa code.
 
-Admin ang gumagawa ng member at linked login; walang public self-registration. Normal startup: one admin, zero preloaded operational records. Walang automatic login, approval o sample loading.
+Admin ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system, explicitly loaded na ang required samples: 21 admins kasama ang original owner at 20 members. Walang automatic login, approval o sample loading on startup.
+
+Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records at 20 actual pipeline runs**. Account list/passwords: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Original owner password is unchanged. Ang tatlong team names ay developer credits; fictional ang financial sample records. SIMULATED requests are not actual provider transactions.
 
 ## 4. Main system flow
 
@@ -353,8 +357,8 @@ Latest live recheck: HTTP 200, 18 holidays for 2026, provider **Nager.Holidays v
 
 - Confirm actual slot. PDF schedule: **8–11 December 2026**, optional online **12 December** if announced; hindi ito inyong assigned slot.
 - Put live URL in the class-sheet Remarks. Repository About already links to the live site.
-- Complete sample quotas **online** and verify existing accounts of both roles. The guide does not load any samples.
-- Local option `python -m scripts.seed --samples` prepares `instance/presentation.db`: 20 admins, 20 members, 20+ main records. **Local only; hindi nito natutugunan ang live-data requirement.** Deliberately plan an identified hosted presentation dataset; do not reset the clean workspace casually.
+- Hosted sample quotas and both roles' logins are verified. Ihanda ang private account file sa Downloads; huwag ipakita ang passwords sa projector.
+- Local option `python -m scripts.seed --samples` prepares a separate `instance/presentation.db`: 20 admins, 20 members, 20+ main records. This local option is separate from the hosted samples already loaded via the explicit `--hosted-samples` path. Normal startup never reloads either dataset. Huwag i-reset ang live ledger for rehearsal.
 - Complete Xendit/HitPay test setup, verified webhook and transaction proof; use fictional/test details only.
 - Confirm true member names, GitHub accounts and feature ownership. Real commits and another member's PR review; no invented/backdated history.
 - Prepare slides: problem/users, flow, architecture/pipeline, before/after, tests, contributions and limitations; each presenter named on their part.
@@ -429,7 +433,7 @@ Admin, kasama ang initial password. Walang public self-registration. Saved membe
 
 **Q6. Bakit blanko? May error ba?**
 
-Clean start ang current live workspace by request. Valid ang zero records, pero hindi nito natutugunan ang required presentation sample quotas. Kailangan pa silang ihanda online.
+Fresh local setup starts empty by design. Current live system already has 20 sample members and loans. Kung blanko ang inaasahang live dashboard, check kung tamang URL/account/environment ang bukas; separate ang local SQLite at cloud Turso. Huwag agad mag-reset ng database.
 
 **Q7. Bakit Pending? Automatic bang naa-approve?**
 
@@ -635,15 +639,15 @@ Virtual environment isolates dependencies. pip list is a readable package list; 
 
 **Q55. Ano ang tests at limitations ng proof?**
 
-80 unit tests cover formulas, boundaries, stages, roles, ledger rules and mocked services; latest CI passed Python 3.11/3.14. Browser/cloud checks verify additional behavior. No suite proves zero bugs or real-banking/legal readiness.
+83 unit tests cover formulas, boundaries, stages, roles, ledger rules, safe sample loading and mocked services; CI passed Python 3.11/3.14. Browser/cloud checks verify additional behavior. No suite proves zero bugs or real-banking/legal readiness.
 
 **Q56. Satisfied na ba lahat ng school requirements?**
 
-Core features and deployment work. Pending ang live sample quotas, actual sandbox-payment proof, authentic contributions/review, class-sheet link and final rehearsal. Local sample data does not fulfill the online requirement.
+Core features, deployment and hosted sample quotas are verified. Pending ang actual sandbox-payment proof, authentic contributions/review, class-sheet link and final rehearsal. SIMULATED checkout rows are not proof of actual provider payment.
 
 **Q57. Bakit 20 admins kung one admin ang normal setup?**
 
-PDF requires at least 20 users per actual role for presentation. Actual roles are admin/member; separate local fixtures have 20 each. It is not a policy that daily operations need 20 admins, and fixtures are not auto-loaded online.
+PDF requires at least 20 users per actual role for presentation. Actual roles are admin/member. Live now has 20 sample admins plus the original owner (21 admins total), and 20 members. Presentation accounts satisfy the quota; daily operations do not require that many admins. Samples were explicitly loaded once, with backup and original account preservation; they are never auto-loaded on startup.
 
 **Q58. Gumamit ba ng AI? Ano ang actual contribution ninyo?**
 
@@ -680,7 +684,7 @@ Academic fixed-contract model with no fees/rebate/restructuring, full reversal/a
 
 - [ ] Live URL/health/login pass before presenting.
 - [ ] Full workflow demonstrated on actual hosted presentation database.
-- [ ] 20 sample users per actual role and 20+ rows per main table verified online, fictional data only.
+- [x] 20 sample users per actual role and 20+ rows per main table verified online, fictional data only.
 - [ ] New account logs in immediately; existing sample roles work.
 - [ ] Show validation, Edit and allowed Delete without destroying financial history.
 - [ ] Holiday source/fallback and timeout can be explained.
@@ -694,4 +698,4 @@ Academic fixed-contract model with no fees/rebate/restructuring, full reversal/a
 
 **Practice method:** member A asks, member B answers in 20–40 seconds, then opens the actual function/screen. Rotate until everyone can explain the whole system. Kapag hindi alam, sabihin nang maikli; huwag gumawa ng invented behavior.
 
-**Honest readiness statement:** “Working at deployed na ang core system, with recorded tests and cloud checks. Complete school readiness depends on finishing live-data, sandbox-payment, authentic contribution and presentation requirements.”
+**Honest readiness statement:** “Working at deployed na ang core system, with verified hosted samples, recorded tests and cloud checks. Complete school readiness depends on finishing sandbox-payment, authentic contribution and presentation requirements.”

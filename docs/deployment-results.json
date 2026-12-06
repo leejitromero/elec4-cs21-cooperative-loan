@@ -74,10 +74,82 @@
   },
   "remaining_submission_work": [
     "Genuine member contributions and peer review",
-    "Presentation dataset quota and class-sheet URL",
+    "Class-sheet URL, slides and final rehearsal",
     "Actual Xendit sandbox credentials, checkout and provider transaction evidence"
   ],
-  "presentation_readiness_recheck": {
+  "historical_evidence_note": "hosted_browser, isolated_cloud_flow, persistence and initial readiness read checks describe the original clean deployment, before the explicit hosted sample load. Current state is in hosted_sample_dataset and populated_hosted_browser.",
+  "branding_deployment_id": "dpl_FxW1dsHj8LHHkSpXZQf2iTmqo3NP",
+  "team_members": [
+    "Jit Lee S. Romero",
+    "Kentwinsley R. Maravilla",
+    "Cristopher T. Domantay"
+  ],
+  "hosted_sample_dataset": {
+    "status": "PASS",
+    "checked_at": "2026-12-06T17:00:08.785724+08:00",
+    "created": true,
+    "counts": {
+      "users": 41,
+      "members": 20,
+      "share_entries": 20,
+      "loan_applications": 27,
+      "loans": 20,
+      "payments": 20,
+      "payment_requests": 20,
+      "pipeline_records": 20,
+      "pipeline_runs": 20
+    },
+    "roles": {
+      "admin": 21,
+      "member": 20
+    },
+    "application_states": {
+      "approved": 20,
+      "pending": 5,
+      "rejected": 2
+    },
+    "preexisting_records": "Preserved exactly, including original admin password hash.",
+    "repeat_run": "No additions after completion. No automatic sample loading on startup.",
+    "payment_requests": "20 SIMULATED fixtures; not provider transaction evidence.",
+    "backup": "Private snapshot under instance/backups, excluded from Git/ZIP/deployment.",
+    "sample_accounts": {
+      "admin": "officer01@coop.example through officer20@coop.example",
+      "member": "member01@coop.example through member20@coop.example"
+    },
+    "credentials": "Generated passwords are private and excluded from this report."
+  },
+  "populated_hosted_browser": {
+    "status": "PASS",
+    "date": "2026-12-06",
+    "public_url": "https://elec4-cs21-cooperative-loan.vercel.app",
+    "team": [
+      "Jit Lee S. Romero",
+      "Kentwinsley R. Maravilla",
+      "Cristopher T. Domantay"
+    ],
+    "checks": [
+      "Public login uses product branding and all three requested developer names",
+      "Original owner admin still signs in",
+      "Live sample dashboard, pending applications, overdue report and CSV verified",
+      "Populated pages at 320px: names visible, no course labels or horizontal overflow",
+      "Populated pages at 390px: names visible, no course labels or horizontal overflow",
+      "Populated pages at 768px: names visible, no course labels or horizontal overflow",
+      "Populated pages at 1440px: names visible, no course labels or horizontal overflow",
+      "Sample officer login works on the actual host",
+      "Sample member login, own loan schedule/payments and role isolation verified",
+      "Sign out removes private API access"
+    ],
+    "javascript_errors_or_server_failures": [],
+    "dashboard_counts": {
+      "members": 20,
+      "loans": 20,
+      "paid": 201861.46,
+      "balance": 576687.67
+    },
+    "delinquent_loans": 16,
+    "data_changes": "Read-only verification plus login/logout; no ledger mutations."
+  },
+  "initial_clean_readiness_recheck": {
     "checked_date": "2026-12-06",
     "live_read_checks": {
       "/api/dashboard": {
@@ -113,5 +185,13 @@
       }
     },
     "submission_status": "CONDITIONAL: live sample quotas, actual sandbox provider proof, authentic contributions and presentation tasks remain pending."
+  },
+  "presentation_readiness_recheck": {
+    "checked_date": "2026-12-06",
+    "sample_quota": "PASS: 21 admins including owner, 20 members, 20+ rows in each main table",
+    "live_browser": "PASS: original admin and sample role logins, logout, member isolation, reports/CSV, 20 populated page/viewport checks",
+    "unit_tests": 83,
+    "verified_ci_url": "https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47630551868",
+    "submission_status": "CONDITIONAL: actual sandbox provider proof, authentic contributions and presentation tasks remain pending."
   }
 }
