@@ -4,13 +4,13 @@
 
 ## 1. Buksan at mag-login
 
-**Online:** buksan ang [live system](https://elec4-cs21-cooperative-loan.vercel.app). Hindi kailangan ang START.bat o bukas na local terminal. Gamitin ang existing admin email/password sa inyong original `instance/admin-credentials.txt`; iyon din ang ginamit sa unang cloud provisioning. Hindi kasama ang password file sa public repository o ZIP.
+**Online:** buksan ang [live system](https://elec4-cs21-cooperative-loan.vercel.app). Hindi kailangan ang START.bat o bukas na local terminal. Personal admin mo si **Jit Lee S. Romero**, hiwalay sa 20 fictional sample officers. Gamitin ang updated email/password sa `Downloads/admin-credentials.txt` (copy rin sa ignored `instance/admin-credentials.txt`). Pinalitan na ang dating owner login ayon sa request mo. Hindi kasama ang password file sa public repository o ZIP.
 
 **Local copy:**
 
 1. I-double-click ang **START.bat** sa project folder. Sa unang gamit, kailangan ng internet para sa Python packages. Panatilihing bukas ang terminal.
 2. Buksan ang **http://127.0.0.1:5001**.
-3. Buksan ang **instance/admin-credentials.txt**. Unang linya: email. Ikalawang linya: password. Default local email ang `admin@coop.local`; unique ang generated password.
+3. Buksan ang **instance/admin-credentials.txt**. Unang linya: email. Ikalawang linya: password. Sa current workspace, personalized na ang admin mo. Sa fresh ZIP installation, default local email ang `admin@coop.local` at generated ang password.
 4. I-type ang email/password, saka pindutin ang **Sign in to workspace**. Gamitin ang **Show** kung gustong makita ang tina-type na password.
 
 Para sa local installation na iyon ang account file. Ang bagong extract ng ZIP na walang dating database ay gagawa ng sariling local password; hindi nito pinapalitan ang cloud password. Hiwalay ang local SQLite records at hosted Turso records. Para sa online presentation, lahat ay dapat gumamit ng parehong live URL.
@@ -127,6 +127,6 @@ Nasa **instance/cooperative.db** ang local records. Panatilihin ang buong `insta
 
 Implemented at tested ang limang core features. Natugunan na rin online ang **20 sample users bawat role at 20+ records bawat main table**. May 21 admins total dahil pinanatili ang original owner. Checkout fixture rows are SIMULATED; hindi sila actual provider-payment proof.
 
-Explicit one-time preparation ang hosted dataset; hindi ito niloload ulit sa startup. May separate local presentation option din sa [README section 12](README.md#12-database-setup-and-sample-data). Hiwalay ang local at online data. Your original admin password is unchanged.
+Explicit one-time preparation ang hosted dataset; hindi ito niloload ulit sa startup. May separate local presentation option din sa [README section 12](README.md#12-database-setup-and-sample-data). Hiwalay ang local at online data. Updated na ang personal admin at sample passwords ayon sa request mo. Nasa private account files sa Downloads ang current details. Natural pero fictional ang sample full names.
 
 Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa hosting maintenance: [DEPLOYMENT.md](DEPLOYMENT.md). Live na ang public deployment; hindi pa configured ang actual Xendit sandbox checkout. Manual admin payment posting ang normal flow.

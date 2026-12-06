@@ -83,6 +83,6 @@ test_payment_verification_timeout_retriable (test_services.IntegrationTests.test
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
 
 ----------------------------------------------------------------------
-Ran 83 tests in 24.388s
+Ran 83 tests in 19.942s
 
 OK

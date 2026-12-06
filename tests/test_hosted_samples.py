@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from app import create_app
 from loan_app.db import connect
-from scripts.seed import seed_hosted_samples
+from scripts.seed import MEMBER_NAMES, OFFICER_NAMES, seed_hosted_samples
 
 
 class HostedSampleTests(unittest.TestCase):
@@ -34,6 +34,12 @@ class HostedSampleTests(unittest.TestCase):
                 self.assertEqual(dict(db.execute('SELECT * FROM members WHERE id=?', (original['id'],)).fetchone()), original)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0], 21)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM users WHERE role='member'").fetchone()[0], 20)
+                for i, name in enumerate(MEMBER_NAMES, 1):
+                    profile = db.execute('SELECT id,name FROM members WHERE member_no=?', (f'SAMPLE-{i:04d}',)).fetchone()
+                    login = db.execute('SELECT name,member_id FROM users WHERE email=?', (f'member{i:02d}@coop.example',)).fetchone()
+                    self.assertEqual(profile['name'], name)
+                    self.assertEqual((login['name'], login['member_id']), (name, profile['id']))
+                    self.assertEqual(db.execute('SELECT name FROM users WHERE email=?', (f'officer{i:02d}@coop.example',)).fetchone()[0], OFFICER_NAMES[i-1])
                 for table in ('loans', 'share_entries', 'payments', 'payment_requests', 'pipeline_records', 'pipeline_runs'):
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM '+table).fetchone()[0], 20, table)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM loan_applications WHERE status='pending'").fetchone()[0], 5)

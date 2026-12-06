@@ -73,7 +73,7 @@ Status sources: actual code, [deployment evidence](docs/deployment-results.json)
 
 Admin ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system, explicitly loaded na ang required samples: 21 admins kasama ang original owner at 20 members. Walang automatic login, approval o sample loading on startup.
 
-Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records at 20 actual pipeline runs**. Account list/passwords: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Original owner password is unchanged. Ang tatlong team names ay developer credits; fictional ang financial sample records. SIMULATED requests are not actual provider transactions.
+Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records at 20 actual pipeline runs**. Account list/passwords: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Personal admin: Jit Lee S. Romero, separate from the 20 fictional officers. Updated na ang requested passwords; current personal login is in private `Downloads/admin-credentials.txt`. Natural pero fictional full names ang sample members/officers. Ang tatlong team names ay developer credits; fictional ang financial sample records. SIMULATED requests are not actual provider transactions.
 
 ## 4. Main system flow
 

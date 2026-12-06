@@ -77,7 +77,7 @@
     "Class-sheet URL, slides and final rehearsal",
     "Actual Xendit sandbox credentials, checkout and provider transaction evidence"
   ],
-  "historical_evidence_note": "hosted_browser, isolated_cloud_flow, persistence and initial readiness read checks describe the original clean deployment, before the explicit hosted sample load. Current state is in hosted_sample_dataset and populated_hosted_browser.",
+  "historical_evidence_note": "hosted_browser, isolated_cloud_flow, persistence and initial readiness read checks describe the original clean deployment, before the explicit hosted sample load. Current state is in hosted_sample_dataset and populated_hosted_browser. Initial password-preservation claims predate the later user-authorized credential rotation in account_personalization.",
   "branding_deployment_id": "dpl_FxW1dsHj8LHHkSpXZQf2iTmqo3NP",
   "team_members": [
     "Jit Lee S. Romero",
@@ -129,7 +129,7 @@
     ],
     "checks": [
       "Public login uses product branding and all three requested developer names",
-      "Original owner admin still signs in",
+      "Personalized owner admin signs in with the current requested credentials",
       "Live sample dashboard, pending applications, overdue report and CSV verified",
       "Populated pages at 320px: names visible, no course labels or horizontal overflow",
       "Populated pages at 390px: names visible, no course labels or horizontal overflow",
@@ -193,5 +193,26 @@
     "unit_tests": 83,
     "verified_ci_url": "https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47630551868",
     "submission_status": "CONDITIONAL: actual sandbox provider proof, authentic contributions and presentation tasks remain pending."
+  },
+  "account_personalization": {
+    "status": "PASS",
+    "owner": {
+      "name": "Jit Lee S. Romero",
+      "existing_id_preserved": true
+    },
+    "renamed_members": 20,
+    "renamed_officers": 20,
+    "users": 41,
+    "admin_users": 21,
+    "member_users": 20,
+    "financial_records": "Preserved exactly; only display names and requested credentials changed.",
+    "backup": "Verified private snapshot and local SQLite backup under instance/backups.",
+    "passwords": "Updated as explicitly requested; not included in this report.",
+    "verification": [
+      "All 41 requested password hashes and display names checked against the actual cloud database",
+      "Linked member IDs, officer roles and all financial rows preserved",
+      "Personal admin login works in the current local workspace",
+      "Hosted browser: personal admin, officer and member login, isolation and logout pass"
+    ]
   }
 }

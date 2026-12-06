@@ -9,9 +9,25 @@ from werkzeug.security import generate_password_hash
 from config import BASE_DIR
 from loan_app.db import connect
 
-FIRST_NAMES = ('Amara', 'Basil', 'Celia', 'Dante', 'Elena', 'Felix', 'Gia', 'Hugo', 'Isla', 'Jules',
-               'Kira', 'Leo', 'Mina', 'Nico', 'Orla', 'Paolo', 'Quinn', 'Rosa', 'Santi', 'Tala')
-LAST_NAMES = ('Rivera', 'Solis', 'Mendoza', 'Cruz', 'Reyes')
+# Fictional full names for presentation records; unrelated to actual borrowers.
+MEMBER_NAMES = (
+    'Adrian Miguel Santos', 'Bea Nicole Dela Cruz', 'Carlo James Mendoza',
+    'Danica Mae Reyes', 'Emmanuel Luis Garcia', 'Faith Angela Ramos',
+    'Gabriel Anton Flores', 'Hannah Sofia Torres', 'Ivan Joshua Bautista',
+    'Julia Camille Aquino', 'Kevin Rafael Castillo', 'Lara Isabel Navarro',
+    'Marco Daniel Villanueva', 'Nina Patricia Mercado', 'Oliver Francis Santiago',
+    'Patricia Anne Gonzales', 'Rafael Vincent Lim', 'Samantha Rose Diaz',
+    'Tristan Paolo Rivera', 'Vanessa Marie Cruz',
+)
+OFFICER_NAMES = (
+    'Alberto Ramon Delgado', 'Bernadette Claire Soriano', 'Christian Noel Valencia',
+    'Diana Louise Fernandez', 'Eduardo Martin Salazar', 'Frances Elaine Gutierrez',
+    'Gerald Patrick Robles', 'Helena Grace Tan', 'Isaac Benedict Perez',
+    'Joanna Christine Manalo', 'Kenneth Angelo Pascual', 'Lorraine Michelle David',
+    'Michael Lawrence Medina', 'Natalie Andrea Francisco', 'Oscar Dominic Velasco',
+    'Pauline Theresa Agustin', 'Ricardo Jerome Pineda', 'Stephanie Joy Serrano',
+    'Timothy Allan Caballero', 'Veronica Elise Espinosa',
+)
 PURPOSES = ('Small business', 'Education', 'Home improvement', 'Farm supplies', 'Emergency fund')
 
 
@@ -52,15 +68,14 @@ def seed_samples():
             return
         credentials = sample_credentials()
         hashes = {role: generate_password_hash(password) for role, password in credentials.items()}
-        for i, first in enumerate(FIRST_NAMES, 1):
-            name = f'{first} {LAST_NAMES[(i-1) % len(LAST_NAMES)]}'
+        for i, name in enumerate(MEMBER_NAMES, 1):
             email = f'member{i}@coop.demo'
             db.execute('INSERT INTO members(id,member_no,name,email,phone,address) VALUES(?,?,?,?,?,?)',
                        (i, f'M-{i:04d}', name, email, f'0900000{i:04d}', f'Fictional Zone {(i-1)%5+1}, Demo Town'))
             db.execute('INSERT INTO users(email,name,password_hash,role,member_id) VALUES(?,?,?,?,?)',
                        (email, name, hashes['member'], 'member', i))
             db.execute('INSERT INTO users(email,name,password_hash,role) VALUES(?,?,?,?)',
-                       ('admin@coop.demo' if i == 1 else f'admin{i}@coop.demo', f'Demo Officer {i:02d}', hashes['admin'], 'admin'))
+                       ('admin@coop.demo' if i == 1 else f'admin{i}@coop.demo', OFFICER_NAMES[i-1], hashes['admin'], 'admin'))
             db.execute('INSERT INTO loans(id,member_id,principal,annual_rate,term_months,purpose,start_date) VALUES(?,?,?,?,?,?,?)',
                        (i, i, 10000+i*2500, 6+i%5*1.5, 12+i%3*6, PURPOSES[(i-1)%5], '2026-10-01'))
             db.execute('INSERT INTO payments(loan_id,amount,paid_on,reference,notes,source) VALUES(?,?,?,?,?,?)',
@@ -100,7 +115,7 @@ def seed_hosted_samples():
             hashes = {role: generate_password_hash(password) for role, password in credentials.items()}
             start = add_months(today().replace(day=1), -2)
             payment_date = add_months(today().replace(day=1), -1)
-            for i, first in enumerate(FIRST_NAMES, 1):
+            for i, name in enumerate(MEMBER_NAMES, 1):
                 member_no = f'SAMPLE-{i:04d}'
                 email = f'member{i:02d}@coop.example'
                 admin_email = f'officer{i:02d}@coop.example'
@@ -109,13 +124,13 @@ def seed_hosted_samples():
                     raise ValueError('A reserved sample identifier already exists. No existing record was replaced.')
                 cursor = db.execute('''INSERT INTO members(member_no,name,email,phone,address,joined)
                                        VALUES(?,?,?,?,?,?)''',
-                                    (member_no, f'{first} {LAST_NAMES[(i-1) % len(LAST_NAMES)]}', email,
+                                    (member_no, name, email,
                                      f'0900000{i:04d}', f'Fictional Zone {(i-1)%5+1}, Sample Town', start))
                 member_id = cursor.lastrowid
                 db.execute('INSERT INTO users(email,name,password_hash,role,member_id) VALUES(?,?,?,?,?)',
-                           (email, f'{first} {LAST_NAMES[(i-1) % len(LAST_NAMES)]}', hashes['member'], 'member', member_id))
+                           (email, name, hashes['member'], 'member', member_id))
                 db.execute("INSERT INTO users(email,name,password_hash,role) VALUES(?,?,?,'admin')",
-                           (admin_email, f'Cooperative Officer {i:02d}', hashes['admin']))
+                           (admin_email, OFFICER_NAMES[i-1], hashes['admin']))
                 principal, annual, term = 10000+i*2500, 6+i%5*1.5, 12+i%3*6
                 schedule = Loan(member_id, principal, annual, term).schedule(start)
                 total = money(sum(money(row['payment']) for row in schedule))

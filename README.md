@@ -146,7 +146,7 @@ Acquire reads a bounded CSV; Validate separates invalid rows; Clean trims and re
 | Strings and string methods | `domain.py:text_field`, `member_fields`; `pipeline/acquire.py:AcquireStage.run`; `clean.py:CleanStage.run` |
 | `if`, `if/else`, `if/elif` selection | `calculations.py` domain rules; `app.py:domain_error`; role/ledger decisions in `api.py` |
 | `for`, `while`, `break`, `continue` | Schedule loop; `AcquireStage.run` CSV loop and EOF break; `HolidayService.annotate_schedule` next-working-day loop; `ValidateStage.run` rejection continue |
-| Lists, tuples, dictionaries | Schedule rows; `scripts/seed.py:FIRST_NAMES/PURPOSES`; JSON payloads and pipeline results |
+| Lists, tuples, dictionaries | Schedule rows; `scripts/seed.py:MEMBER_NAMES/OFFICER_NAMES/PURPOSES`; JSON payloads and pipeline results |
 | Functions, modules and sets | Domain helpers and six stage modules; `CleanStage.run` duplicate-ID set; holiday year set |
 | Exceptions, custom exceptions and `try/except/else/finally` | `ValidationError`, `ConflictError`, `PipelineError`, `HolidayServiceError`, `PaymentServiceError`; `db.py:connect` transaction lifecycle |
 | File input/output | CSV acquire, CLI JSON output, generated ignored local admin credentials, holiday disk cache, CSV export and saved test reports |
@@ -305,9 +305,9 @@ python -m scripts.preflight --presentation
 | payment_requests | 0 | 20 SIMULATED rows; never provider proof |
 | pipeline_records, pipeline_runs | 0 each | 20 each, from actual fixture processing |
 
-**Hosted dataset, verified 6 December 2026:** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. Original records and owner password hash were preserved; a private pre-load backup is under ignored `instance/backups/`.
+**Hosted dataset, verified 6 December 2026:** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. The initial sample load preserved original records and the owner password hash; a private pre-load backup is under ignored `instance/backups/`.
 
-Hosted sample emails: `officer01@coop.example` through `officer20@coop.example`, and `member01@coop.example` through `member20@coop.example`. Generated passwords are in private `Downloads/CoopLedger_Sample_Accounts.txt` and ignored `instance/hosted-sample-credentials.txt`; never commit them. The original owner still uses `admin-credentials.txt`.
+Hosted sample emails: `officer01@coop.example` through `officer20@coop.example`, and `member01@coop.example` through `member20@coop.example`. Current presentation passwords are in private `Downloads/CoopLedger_Sample_Accounts.txt` and ignored `instance/hosted-sample-credentials.txt`; never commit them. The existing owner account is now personalized as Jit Lee S. Romero, separate from the 20 fictional officers. Current login details are in private `Downloads/admin-credentials.txt`. Sample members/officers use realistic fictional full names; display names and requested passwords were updated without changing ledger history. Simple presentation passwords are not built-in source defaults.
 
 For a deliberately configured remote database, `python -m scripts.seed --hosted-samples` adds this dataset once without replacing existing users/history. Load the intended remote settings securely first; this option refuses a local-only database. It has collision rollback and a resumable pipeline checkpoint. Normal startup and the default seed command do not add samples. Each of the 20 pipeline fixture runs processes actual input; logs are not copied. Current sample counts are recorded in [deployment evidence](docs/deployment-results.json).
 
@@ -353,7 +353,7 @@ The browser checker starts with one admin and zero preloaded records, exercises 
 
 ## 14. Deployment
 
-**Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14, Flask and Turso in Singapore. The [health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. Hosted presentation records were explicitly added after initial clean setup. The owner admin login is unchanged; passwords remain outside Git and ZIP. Fresh ZIP installations generate a separate local password. Visible app branding is Coop Ledger, with the three supplied team names in the footer; course labels remain in submission documentation.
+**Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14, Flask and Turso in Singapore. The [health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. Hosted presentation records were explicitly added after initial clean setup. The owner account was personalized and its password updated at the user's request; passwords remain outside Git and ZIP. Fresh ZIP installations generate a separate local password. Visible app branding is Coop Ledger, with the three supplied team names in the footer; course labels remain in submission documentation.
 
 The dedicated GitHub repository is connected to Vercel. `vercel.json` selects Flask, the Singapore function region and automatic production deployment from `main`. Other branches do not automatically deploy; configure a separate preview database before enabling previews. `app.py` is the serverless entry point, and the build prepares CDN assets from `loan_app/static/`. `.vercelignore` excludes credentials, runtime databases, environments and development dependencies from CLI uploads.
 
