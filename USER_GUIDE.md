@@ -4,12 +4,16 @@ Normal workspace: **isang admin, walang naka-load na members, loans o payments.*
 
 ## 1. Buksan at mag-login
 
+**Online:** buksan ang [live system](https://elec4-cs21-cooperative-loan.vercel.app). Hindi kailangan ang START.bat o bukas na local terminal. Gamitin ang existing admin email/password sa inyong original `instance/admin-credentials.txt`; iyon din ang ginamit sa unang cloud provisioning. Hindi kasama ang password file sa public repository o ZIP.
+
+**Local copy:**
+
 1. I-double-click ang **START.bat** sa project folder. Sa unang gamit, kailangan ng internet para sa Python packages. Panatilihing bukas ang terminal.
 2. Buksan ang **http://127.0.0.1:5001**.
 3. Buksan ang **instance/admin-credentials.txt**. Unang linya: email. Ikalawang linya: password. Default local email ang `admin@coop.local`; unique ang generated password.
 4. I-type ang email/password, saka pindutin ang **Sign in to workspace**. Gamitin ang **Show** kung gustong makita ang tina-type na password.
 
-Para sa local installation na iyon ang account file. Ang bagong extract ng ZIP na walang dating database ay gagawa ng sariling password. Sa hosted system, gamitin ang admin credentials na itinakda noong unang provisioning.
+Para sa local installation na iyon ang account file. Ang bagong extract ng ZIP na walang dating database ay gagawa ng sariling local password; hindi nito pinapalitan ang cloud password. Hiwalay ang local SQLite records at hosted Turso records. Para sa online presentation, lahat ay dapat gumamit ng parehong live URL.
 
 ## 2. Dalawang account type lang
 
@@ -125,4 +129,4 @@ Implemented at locally tested ang limang CS-21 core features. May hiwalay na PDF
 
 Walang samples sa normal startup. Kapag kailangan na sa class preparation, may **optional separate presentation-database command** sa [README section 12](README.md#12-database-setup-and-sample-data). Hindi nito pinapalitan ang normal database. Huwag muna itong patakbuhin kung malinis na workspace ang gusto ninyo.
 
-Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa actual hosting: [DEPLOYMENT.md](DEPLOYMENT.md). Hindi pa completed ang public deployment o actual provider checkout.
+Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa hosting maintenance: [DEPLOYMENT.md](DEPLOYMENT.md). Live na ang public deployment; hindi pa configured ang actual Xendit sandbox checkout. Manual admin payment posting ang normal flow.

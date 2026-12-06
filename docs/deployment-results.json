@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "verified_date": "2026-12-06",
+  "production_url": "https://elec4-cs21-cooperative-loan.vercel.app",
+  "stack": {
+    "runtime": "Python 3.14 + Flask on Vercel",
+    "function_region": "sin1",
+    "database": "Turso engine, Singapore",
+    "plans": "Vercel Hobby; Turso Starter, paid overages disabled"
+  },
+  "initial_deployment_id": "dpl_FK5CbTGrwFWQfVz74UuQUSFWNXTv",
+  "persistence_redeployment_id": "dpl_4d5PpWzLrXYkBMyb6idXyYKCuzao",
+  "hosted_browser": {
+    "status": "PASS",
+    "date": "2026-12-06",
+    "base_url": "https://elec4-cs21-cooperative-loan.vercel.app",
+    "checks": [
+      "Manual admin login on the public HTTPS URL",
+      "Clean cloud dashboard: no demo members, loans or payments",
+      "Live page /members",
+      "Live page /members/new",
+      "Live page /loans",
+      "Live page /applications",
+      "Live page /share-capital",
+      "Live page /reports",
+      "Live page /pipeline",
+      "Live page /architecture",
+      "Dashboard layout at 320px",
+      "Dashboard layout at 390px",
+      "Dashboard layout at 768px",
+      "Dashboard layout at 1280px",
+      "Manual logout removes access to private APIs"
+    ],
+    "javascript_errors_or_server_failures": [],
+    "data_changes": "None. Read-only inspection and session login/logout."
+  },
+  "isolated_cloud_flow": {
+    "status": "PASS",
+    "date": "2026-12-06",
+    "scope": "Actual Turso-engine integration in an isolated disposable database; local Flask client, not hosted UI writes",
+    "checks": [
+      "Remote member registration and 11-digit phone validation",
+      "Remote share capital contributions, withdrawal and running balance",
+      "Remote pending application, manual admin approval, schedule and duplicate-review protection",
+      "Remote payment posting, duplicate reference rejection, balance reconciliation and capital separation",
+      "Remote rejection without a new loan, delinquency report and CSV",
+      "Remote member role and record-isolation restrictions",
+      "Committed records survive a new app instance and database connection"
+    ],
+    "cleanup": "Disposable database deleted; production remains clean."
+  },
+  "persistence": {
+    "status": "PASS",
+    "checks": [
+      "A committed internal marker survived a new production deployment",
+      "Existing admin login still works on the public HTTPS URL",
+      "Secure session cookie is set",
+      "Temporary verification marker removed"
+    ],
+    "counts_after_redeployment": {
+      "users": 1,
+      "members": 0,
+      "loans": 0,
+      "payments": 0,
+      "share_entries": 0,
+      "loan_applications": 0
+    },
+    "scope": "Production ledger stayed clean. Core write scenarios were verified in the separate disposable cloud database, not by adding hosted demo ledger records."
+  },
+  "source_upload": {
+    "status": "PASS",
+    "framework": "flask",
+    "excluded": "Runtime credentials, environment files, local databases and virtual environment were not uploaded."
+  },
+  "remaining_submission_work": [
+    "Genuine member contributions and peer review",
+    "Presentation dataset quota and class-sheet URL",
+    "Actual Xendit sandbox credentials, checkout and provider transaction evidence"
+  ]
+}

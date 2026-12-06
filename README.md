@@ -4,13 +4,13 @@
 
 **Cooperatives Loan Amortization and Member Ledger** — a Python application for member records, share capital, reviewed loan applications, amortization, payments and delinquent reporting.
 
-**Live URL: pending actual deployment.** Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
+**Live system: [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app)** — deployed on 6 December 2026. Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
 
-Normal startup is clean: one administrator and no preloaded members, applications, loans or payments. Login and approval are manual. This is the improved local build, with saved test/browser evidence. Public hosting, genuine team contribution history and a credentialed Xendit sandbox demonstration remain outstanding. The remaining steps are in [DEPLOYMENT.md](DEPLOYMENT.md) and section 17 below.
+Normal startup is clean: one administrator and no preloaded members, applications, loans or payments. Login and approval are manual. The live deployment has saved browser and cloud verification evidence. Genuine team contributions, peer review, the class presentation dataset and a credentialed Xendit sandbox demonstration remain outstanding. The remaining steps are in [DEPLOYMENT.md](DEPLOYMENT.md) and section 17 below.
 
 New user? Start with the [complete user guide](USER_GUIDE.md) for login accounts, password location, sign out, and every officer/member workflow.
 
-For daily use, open **START.bat** and **USER_GUIDE.md**. Use **PRESENTATION_GUIDE.md** to rehearse, **DEPLOYMENT.md** to publish, and this README for technical details.
+For online use, open the live URL and **USER_GUIDE.md**. **START.bat** runs the separate local copy. Use **PRESENTATION_GUIDE.md** to rehearse, **DEPLOYMENT.md** for hosting maintenance, and this README for technical details.
 
 | Folder | Why it stays |
 |---|---|
@@ -93,7 +93,7 @@ The runtime requirements are pinned to the tested installations:
 
 The table above lists every pinned runtime module in [requirements.txt](requirements.txt). Run `python -m pip list` in your active project environment to show the current installed inventory during presentation. Pip itself is the virtual environment's installer. Optional Python browser tooling is separated into [requirements-dev.txt](requirements-dev.txt); it is not needed to run the application or unittest.
 
-Target hosting: Vercel Flask function, with persistent SQLite-compatible Turso storage. Local development uses standard SQLite. The included Waitress entry point remains available for a local production-server smoke check. Public hosting and actual remote-database verification remain pending.
+Live hosting: Vercel Flask function, with persistent Turso-engine storage in Singapore. Local development uses standard SQLite. The included Waitress entry point remains available for a local production-server smoke check. Actual cloud connectivity and core operations passed verification; see section 14.
 
 The requested pytest runner is supported: `python -m pytest -q`. Verified development versions are pytest 9.2.0, colorama 0.4.6 (Windows), iniconfig 2.3.1, packaging 26.4, pluggy 1.7.0 and Pygments 2.21.0. Optional Playwright/greenlet browser tooling is declared in requirements-dev.txt; it is not a runtime requirement.
 
@@ -218,7 +218,7 @@ The application returns HTTP 200 with usable collection-date suggestions even du
 
 Xendit implementation follows its [current hosted-session documentation](https://docs.xendit.co/apidocs/create-session), [session status endpoint](https://docs.xendit.co/apidocs/get-session) and [webhook authentication guide](https://docs.xendit.co/v1/docs/handling-webhooks). Requests time out after ten seconds. Production-key prefixes are rejected. The next unpaid installment amount is computed server-side. Active sessions are reused, and manual entries are blocked while checkout is pending. A callback token is checked with constant-time comparison; the backend then queries the provider and checks session ID, merchant reference, amount, PHP currency and PH country. Only verified COMPLETED sessions post a unique ledger entry. The Verify pending checkout action uses the same provider verification to reconcile a delayed callback, preventing an expired session from blocking manual entries indefinitely. Expired/canceled/unconfirmed sessions do not post payments. A successful browser redirect is never trusted as payment proof.
 
-**Actual Xendit sandbox execution is pending your test credentials and public webhook URL.** Mocked success/failure/cancel/duplicate tests are evidence of code behavior, not proof of a real provider checkout. Required real screenshots and setup are listed in the [payment proof checklist](DEPLOYMENT.md#7-xendit-sandbox-setup-and-proof). SIMULATED seed requests are clearly labeled fixtures.
+**Actual Xendit sandbox execution is pending test credentials and provider webhook configuration.** The public webhook route is deployed, but no provider account is configured. Mocked success/failure/cancel/duplicate tests are evidence of code behavior, not proof of a real provider checkout. Required real screenshots and setup are listed in the [payment proof checklist](DEPLOYMENT.md#7-xendit-sandbox-setup-and-proof). SIMULATED seed requests are clearly labeled fixtures.
 
 ## 10. Installation and local run
 
@@ -347,15 +347,13 @@ The browser checker starts with one admin and zero preloaded records, exercises 
 
 ## 14. Deployment
 
-Deployment is prepared, **not completed**. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for the full Vercel, persistent storage and sandbox setup. `vercel.json` imports `app.py`; the build prepares `public/static/` from existing assets. `.python-version`, the environment template and health endpoint are included.
+**Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), with Python 3.14, Flask on Vercel and a provisioned Turso-engine database in Singapore. The [public health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. The cloud starts with one admin and no demo members, loans or payments. Existing local admin credentials also work on this deployment; passwords remain outside Git and the ZIP. New ZIP installations generate a separate local password.
 
-1. Use the dedicated [project repository](https://github.com/leejitromero/elec4-cs21-cooperative-loan); add actual group collaborators and genuine contributions. This is separate from the owner's Set 1/Set 2 activity repository.
-2. Provision a Turso-engine database using the pinned official Python serverless driver. Set the remote database URL/token and stable ADMIN_EMAIL/ADMIN_PASSWORD locally; run `python -m scripts.seed` once against that database to create its schema and initial administrator. Add records manually; optional local presentation preparation is described in section 12.
-3. Import the GitHub project into Vercel, choose the correct project root and set production/session/remote-database variables from DEPLOYMENT.md. Flask is detected directly; Vercel does not run `serve.py`.
-4. Verify members, share capital, application approval, schedules, manual payments, delinquent reporting, CSV, pipeline, holiday connectivity and configured sandbox payments on the actual HTTPS URL. Check that records survive a redeployment/new function instance.
-5. Add the real URL and host-specific evidence to this README, repository About and the class sheet.
+The dedicated GitHub repository is connected to Vercel. `vercel.json` selects Flask, the Singapore function region and automatic production deployment from `main`. Other branches do not automatically deploy; configure a separate preview database before enabling previews. `app.py` is the serverless entry point, and the build prepares CDN assets from `loan_app/static/`. `.vercelignore` excludes credentials, runtime databases, environments and development dependencies from CLI uploads.
 
-Run `python -m scripts.preflight`, `python -m scripts.smoke_server` and `python -m scripts.vercel_build` for local readiness checks. Vercel startup rejects a local-only database configuration because temporary server files cannot preserve the ledger. Local mocks verify configuration and transport behavior; they do not verify your hosted Turso instance. [Official Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), and [official remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
+Actual hosted browser checks passed manual admin login/logout, the clean dashboard, protected pages and responsive layouts at 320, 390, 768 and 1280 pixels, with no JavaScript exceptions or server 5xx responses. Live evidence: [login](loan_app/static/evidence/live-login.png), [desktop](loan_app/static/evidence/live-desktop.png), [phone](loan_app/static/evidence/live-mobile.png). See [deployment evidence](docs/deployment-results.json) for the scope of hosted checks, isolated cloud integration and persistence verification.
+
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) for repeatable setup, maintenance and rollback. The Vercel account uses Hobby and Turso uses the free Starter plan with overages disabled. Xendit credentials and a real sandbox transaction remain pending; normal admin-posted payments work independently. Each group member's authentic contributions and peer review, the class-sheet URL and the PDF presentation dataset remain the group's submission work. [Official Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), and [official remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
 
 ## 15. AI first pass versus engineered comparison
 

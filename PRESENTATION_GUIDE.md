@@ -112,7 +112,9 @@ The PDF additionally requires **20 sample users per actual role and 20+ main rec
 
 Repository: [elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). [Actual GitHub CI proof](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14.
 
-**External work pending:** genuine group contributions and peer-reviewed PRs; persistent hosted storage; public Vercel URL and persistence checks; actual sandbox proof if required. Local checks do not establish deployment. Confirm full contributor names and presentation schedule with the instructor.
+**Live system:** [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app), deployed on 6 December 2026 with persistent Turso storage. Use the original admin account file for login. The cloud starts clean, and local records are separate. Actual deployment evidence is in [docs/deployment-results.json](docs/deployment-results.json).
+
+**External work pending:** genuine group contributions and peer-reviewed PRs; required presentation dataset; class-sheet link; actual Xendit sandbox proof if required. Confirm full contributor names and presentation schedule with the instructor.
 
 ## 8. Practice answers
 
@@ -122,4 +124,4 @@ Repository: [elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-
 - **Bakit bawal delete ng paid loan?** Pinoprotektahan ang financial history na basehan ng balance/report.
 - **Bakit empty delinquent report?** Walang loan, wala pang overdue, o paid na ang due installments before cutoff.
 - **Bakit hindi one Python file?** Separate pages, rules and math are easier to find, test and explain; separate pipeline stages are required.
-- **Deployed na?** Prepared ang configuration. Actual hosting and live verification remain pending; localhost is only local preview.
+- **Deployed na?** Oo. Live sa Vercel; Turso ang permanent database. Localhost is a separate local preview. Manual login, approval and payment posting pa rin.

@@ -1,6 +1,18 @@
 # Vercel deployment handoff
 
-Target: Python + Flask on Vercel, with local SQLite for development and persistent SQLite-compatible Turso storage for the hosted ledger. **No public deployment or real provider transaction is claimed yet.** Bookkeepers and loan officers share the officer workspace; members have their own restricted workspace.
+**Live since 6 December 2026:** [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14 + Flask on Vercel Hobby, with a Turso-engine database on the free Starter plan. Both runtime and database are in Singapore. Paid Turso overages are disabled. Local SQLite remains separate. Bookkeepers and loan officers share the admin workspace; members have their own restricted workspace. Xendit sandbox credentials and real provider transaction proof are still pending.
+
+## Current account and maintenance details
+
+- Vercel project: `leejit-romero-s-projects/elec4-cs21-cooperative-loan`; GitHub repository connected, root `./`, production branch `main`.
+- Turso organization: `leejitromero`; group `coop-ledger`; database `elec4-cs21-cooperative-loan`; engine `tursodb`; region `aws-ap-southeast-1`.
+- Normal cloud starts with one admin and no operational records. Its initial login matches the original local `instance/admin-credentials.txt`. Fresh ZIP installs create a different local password. Never commit, screenshot or share the password file publicly.
+- Production settings are in Vercel Environment Variables. The session key, database token and admin password are sensitive values. The owner explicitly authorized their transfer. An ignored local recovery copy is `instance/cloud-production.env`; do not copy it into the deployed source or public repository.
+- The application database token was issued for 365 days on 6 December 2026. Before expiry, issue a replacement for this database, update `TURSO_AUTH_TOKEN` in Vercel and the private recovery copy, redeploy and verify `/health` plus login. Do not regenerate `FLASK_SECRET` during routine redeploys.
+- `vercel.json` allows automatic Git deployments only from `main`. Review and merge changes through genuine member review. Other branches need a separate preview database before preview deployments are enabled; production secrets are only configured for Production.
+- `.vercelignore` excludes private files from CLI uploads. On this Windows machine, Vercel could not scan an ignored cache folder; the first deployment therefore used an isolated source-only copy made from tracked files. Normal Git-based deployments do not need that local copy.
+
+Actual verification and live screenshots: [deployment-results.json](docs/deployment-results.json), [login](loan_app/static/evidence/live-login.png), [desktop](loan_app/static/evidence/live-desktop.png), [phone](loan_app/static/evidence/live-mobile.png). The following steps explain how to reproduce or maintain the setup; they do not mean the current deployment still needs initial provisioning.
 
 ## 1. Verify the project locally
 
@@ -26,7 +38,7 @@ Use the dedicated repository [https://github.com/leejitromero/elec4-cs21-coopera
 
 Vercel Functions have temporary files, so a local SQLite file in `/tmp` cannot be the authoritative cooperative ledger. The app refuses Vercel startup without configured remote storage. It never resets or reseeds the database during a Vercel cold start.
 
-1. Create your own Turso account and check the current free-plan limits. For this pinned `turso-serverless` driver, create a **Turso-engine database**, not a legacy libSQL database. The provider's CLI option is `turso db create YOUR-DATABASE-NAME --tursodb`; the cloud dashboard may offer the engine selection instead.
+1. Create your own Turso account and check the current free-plan limits. For this pinned `turso-serverless` driver, create a **Turso-engine database**, not a legacy libSQL database. Enable Turso DB in the owner's organization settings first; the actual account initially rejected database creation until this was enabled. The provider's CLI option is `turso db create YOUR-DATABASE-NAME --tursodb`; the cloud dashboard may offer the engine selection instead.
 2. Obtain its database URL and database auth token from your own account. Keep both private.
 3. On your local machine, copy `.env.example` to `.env`. Fill `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Choose a stable admin password of 10–128 characters. Leave `VERCEL` unset locally. Do not send the values in chat or commit the file.
 4. With the remote settings present, run `python -m scripts.seed`. This initializes the remote schema and one admin, with zero operational records. It reports counts without printing passwords.
@@ -34,7 +46,7 @@ Vercel Functions have temporary files, so a local SQLite file in `/tmp` cannot b
 
 Initial cloud bootstrap uses ADMIN_EMAIL and ADMIN_PASSWORD. Changing those values afterward does **not** change stored password hashes. Keep the original values consistent between provisioning and Vercel. New members use the initial password entered during registration. Normal bootstrap does not generate sample records. The optional local presentation dataset is documented in README section 12; do not confuse local sample counts with the hosted database counts.
 
-The pinned official driver speaks SQL over HTTP, with a bounded 10-second transport and no automatic write retries. An uncertain network failure asks you to refresh the ledger before resubmitting. Live compatibility, latency and persistence must still be checked against your actual database; local mocks are not proof of cloud connectivity.
+The pinned official driver speaks SQL over HTTP, with a bounded 10-second transport and no automatic write retries. An uncertain network failure asks you to refresh the ledger before resubmitting. Actual cloud compatibility was checked against this account: schema initialization, rollback, login and all core ledger actions passed. Write scenarios used a separate disposable database, removed afterward, so no verification fixtures entered the production ledger. Local mocks alone would not establish this connectivity.
 
 ## 4. Connect Vercel and set its environment
 
@@ -45,7 +57,7 @@ Import the GitHub repository into Vercel. Keep the Flask framework detection and
 | `APP_ENV` | `production` |
 | `FLASK_SECRET` | Stable random secret of at least 32 characters |
 | `COOKIE_SECURE` | `true` |
-| `LIVE_URL` | Actual HTTPS address assigned by Vercel |
+| `LIVE_URL` | `https://elec4-cs21-cooperative-loan.vercel.app` for this deployment |
 | `TURSO_DATABASE_URL` | Your provisioned database endpoint, e.g. `libsql://YOUR-DB.turso.io` |
 | `TURSO_AUTH_TOKEN` | Your private database token |
 | `ADMIN_EMAIL` | Exact administrator email used during provisioning |
@@ -55,7 +67,7 @@ Import the GitHub repository into Vercel. Keep the Flask framework detection and
 
 Vercel supplies `VERCEL=1` automatically. Leave `DATABASE_PATH` unset there. Only the holiday cache uses temporary storage; it can be rebuilt safely. Add variables to the intended deployment environment, redeploy, then set the final `LIVE_URL` and redeploy again if necessary. Ensure the panel can access the deployment URL according to your Vercel access settings.
 
-Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [Turso Python remote driver](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx), [current Turso pricing](https://turso.tech/pricing). These describe platform behavior; they do not establish a completed deployment for this project.
+Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [Turso Python remote driver](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx), [current Turso pricing](https://turso.tech/pricing). Actual project verification is recorded separately in the linked deployment evidence.
 
 ## 5. Verify the actual live workflows
 
@@ -72,7 +84,9 @@ Official references: [Flask on Vercel](https://vercel.com/docs/frameworks/backen
 
 ## 6. Complete submission details
 
-Put the actual HTTPS URL in README, repository About and the class sheet. Add confirmed contributors and actual hosted screenshots. The initial successful Python 3.11/3.14 CI run is linked from README section 13. Record limits encountered on your own Vercel/Turso plan; none have been encountered by this local build because it has not been deployed. Rehearse on the public URL. External accounts, real cloud connectivity and sandbox proof remain pending until you perform these steps.
+The actual HTTPS URL is recorded in README and repository About, and hosted screenshots are included. Add the URL to the class sheet, confirm contributors, complete genuine peer review and rehearse on the public URL. The initial successful Python 3.11/3.14 CI run is linked from README section 13. No paid upgrade was needed: the actual setup issues were Turso engine opt-in and the local Windows cache scan, both resolved as described above. Xendit sandbox credentials and transaction evidence remain pending. The clean live workspace does not satisfy the PDF sample-count quota; prepare the required class dataset separately as agreed by the group.
+
+For rollback, open this project's Vercel Deployments page and redeploy a previously verified source deployment to Production, then check `/health` and manual login. Keep the same database and stable session settings. Redeploying application code does not undo ledger writes; do not delete or reseed the hosted database as a rollback step. If a future code change alters the schema, prepare and verify its database backup and migration separately first.
 
 ## 7. Xendit sandbox setup and proof
 

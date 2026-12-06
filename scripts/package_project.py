@@ -12,12 +12,16 @@ def main():
         for path in sorted(root.rglob('*')):
             relative=path.relative_to(root)
             if not path.is_file() or any(part in ignored for part in relative.parts):continue
-            if path.name=='.env' or path.suffix in {'.pyc','.log','.db','.sqlite'}:continue
+            if path.name.startswith('.env') and path.name!='.env.example':continue
+            if path.suffix in {'.pyc','.log','.db','.sqlite','.sqlite3','.key','.pem'}:continue
+            if any(marker in path.name for marker in ('.db-','.sqlite-','.sqlite3-')):continue
             if relative.parts[:2]==('data','processed') or path.name=='browser-console.txt':continue
             archive.write(path,Path('elec4-cs21')/relative)
     with ZipFile(destination) as archive:
         assert archive.testzip() is None
-        assert not any('/instance/' in name or '/.venv/' in name or name.endswith('/.env') for name in archive.namelist())
+        assert not any('/instance/' in name or '/.venv/' in name or '/.vercel/' in name
+                       or (Path(name).name.startswith('.env') and Path(name).name!='.env.example')
+                       for name in archive.namelist())
         print(f'{destination}: {len(archive.namelist())} files; {destination.stat().st_size:,} bytes; CRC verified.')
 
 
