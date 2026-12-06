@@ -1,0 +1,13 @@
+test_fractional_months (tests.test_contract.CalculationContract.test_fractional_months) ... ok
+test_interest_formula (tests.test_contract.CalculationContract.test_interest_formula) ... ok
+test_negative_principal (tests.test_contract.CalculationContract.test_negative_principal) ... ok
+test_nonfinite (tests.test_contract.CalculationContract.test_nonfinite) ... ok
+test_reconciles_principal (tests.test_contract.CalculationContract.test_reconciles_principal) ... ok
+test_zero_final_balance (tests.test_contract.CalculationContract.test_zero_final_balance) ... ok
+test_zero_interest (tests.test_contract.CalculationContract.test_zero_interest) ... ok
+test_zero_months (tests.test_contract.CalculationContract.test_zero_months) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK

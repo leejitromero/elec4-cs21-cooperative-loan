@@ -1,0 +1,35 @@
+{% macro icon(name, cls='') -%}
+<svg class="icon {{cls}}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name=='grid' %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+{% elif name=='users' %}<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/>
+{% elif name=='wallet' %}<path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7m0 5h-6v5h6"/><path d="M17 14.5h.01"/>
+{% elif name=='chart' %}<path d="M3 3v18h18M8 16v-5m5 5V7m5 9V4"/>
+{% elif name=='flow' %}<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h9v9M15 18H6V9"/>
+{% elif name=='layers' %}<path d="m12 3 10 5-10 5L2 8l10-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>
+{% elif name=='arrow' %}<path d="M5 12h14m-5-5 5 5-5 5"/>
+{% elif name=='plus' %}<path d="M12 5v14M5 12h14"/>
+{% elif name=='search' %}<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>
+{% elif name=='download' %}<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+{% elif name=='check' %}<path d="m5 12 4 4L19 6"/>
+{% elif name=='calendar' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/>
+{% elif name=='logout' %}<path d="M9 4H4v16h5m0-8h12m-4-4 4 4-4 4"/>
+{% elif name=='compare' %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16m-6-5h3m6-6h3"/>
+{% elif name=='lock' %}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+{% elif name=='menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{% else %}<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>{% endif %}</svg>
+{%- endmacro %}
+
+{% macro metric(label, value, symbol='wallet', note='') -%}
+<article class="metric"><div class="metric-top"><span>{{label}}</span><span class="metric-icon">{{icon(symbol)}}</span></div><strong>{{value}}</strong><p>{{note}}</p></article>
+{%- endmacro %}
+
+{% macro empty_state(title, description='', symbol='wallet', href='', action='') -%}
+<div class="empty-state"><span class="empty-illustration">{{icon(symbol)}}</span><h3>{{title}}</h3>{% if description %}<p>{{description}}</p>{% endif %}{% if href %}<a class="text-link" href="{{href}}">{{action}} {{icon('arrow')}}</a>{% endif %}</div>
+{%- endmacro %}
+
+{% macro loan_table(rows, compact=false) -%}
+<div class="tablewrap"><table><thead><tr><th scope="col">Loan / member</th><th scope="col">Principal</th>{% if not compact %}<th scope="col">Monthly payment</th>{% endif %}<th scope="col">Outstanding</th><th scope="col">Status</th><th scope="col"><span class="sr-only">View loan</span></th></tr></thead><tbody>
+{% for loan in rows %}<tr><td><a class="table-title" href="{{url_for('web.loan_detail',loan_id=loan.id)}}">LN-{{'%04d'|format(loan.id)}}</a><span class="table-sub">{{loan.name}} · {{loan.member_no}}</span></td><td class="number">{{loan.principal|peso}}<span class="table-sub">{{'%g'|format(loan.annual_rate)}}% p.a. · {{loan.term_months}} months</span></td>{% if not compact %}<td class="number">{{loan.monthly_payment|peso}}</td>{% endif %}<td class="number">{{loan.balance|peso}}</td><td><span class="badge {{'settled' if loan.status=='paid' else ''}}"><i></i>{{'Fully paid' if loan.status=='paid' else 'Active'}}</span></td><td><a class="icon-button" aria-label="View loan LN-{{'%04d'|format(loan.id)}}" href="{{url_for('web.loan_detail',loan_id=loan.id)}}">{{icon('arrow')}}</a></td></tr>
+{% else %}<tr><td colspan="{{5 if compact else 6}}">{{empty_state('No loan accounts found.', 'Approved applications will appear here with their schedules and balances.', 'wallet', url_for('web.applications') if current_user.role=='admin' else '', 'Review loan applications')}}</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}

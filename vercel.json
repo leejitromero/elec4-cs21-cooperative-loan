@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python -m scripts.vercel_build",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "includeFiles": "{loan_app/**,pipeline/**,data/raw/**,docs/architecture.html}",
+      "excludeFiles": "{.venv/**,tests/**,ai-slop/**,instance/**}"
+    }
+  }
+}

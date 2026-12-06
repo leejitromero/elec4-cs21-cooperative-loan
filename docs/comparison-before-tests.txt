@@ -1,0 +1,61 @@
+test_fractional_months (tests.test_contract.CalculationContract.test_fractional_months) ... FAIL
+test_interest_formula (tests.test_contract.CalculationContract.test_interest_formula) ... FAIL
+test_negative_principal (tests.test_contract.CalculationContract.test_negative_principal) ... FAIL
+test_nonfinite (tests.test_contract.CalculationContract.test_nonfinite) ... FAIL
+test_reconciles_principal (tests.test_contract.CalculationContract.test_reconciles_principal) ... ok
+test_zero_final_balance (tests.test_contract.CalculationContract.test_zero_final_balance) ... ok
+test_zero_interest (tests.test_contract.CalculationContract.test_zero_interest) ... ok
+test_zero_months (tests.test_contract.CalculationContract.test_zero_months) ... ERROR
+
+======================================================================
+ERROR: test_zero_months (tests.test_contract.CalculationContract.test_zero_months)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\tests\test_contract.py", line 26, in test_zero_months
+    with self.assertRaises(ValueError):calculations.monthly_payment(100, 8, 0)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\ai-slop/calculations.py", line 5, in monthly_payment
+    return float(principal) / float(months)
+           ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+
+======================================================================
+FAIL: test_fractional_months (tests.test_contract.CalculationContract.test_fractional_months)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\tests\test_contract.py", line 29, in test_fractional_months
+    with self.assertRaises(ValueError):calculations.monthly_payment(100, 8, 1.5)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_interest_formula (tests.test_contract.CalculationContract.test_interest_formula)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\tests\test_contract.py", line 20, in test_interest_formula
+    self.assertAlmostEqual(float(calculations.monthly_payment(10000, 12, 12)), 888.49, places=2)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 833.3333333333334 != 888.49 within 2 places (55.15666666666664 difference)
+
+======================================================================
+FAIL: test_negative_principal (tests.test_contract.CalculationContract.test_negative_principal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\tests\test_contract.py", line 23, in test_negative_principal
+    with self.assertRaises(ValueError):calculations.monthly_payment(-100, 8, 12)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_nonfinite (tests.test_contract.CalculationContract.test_nonfinite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\leeji\OneDrive\Desktop\ELEC-Python\elec4-cs21\tests\test_contract.py", line 32, in test_nonfinite
+    with self.assertRaises(ValueError):calculations.monthly_payment(float('nan'), 8, 12)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+FAILED (failures=4, errors=1)

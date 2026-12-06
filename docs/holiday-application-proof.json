@@ -1,0 +1,229 @@
+{
+  "checked_at": "2026-12-05T11:52:02.774499+08:00",
+  "path": "/api/loans/1/calendar",
+  "status": 200,
+  "result": {
+    "calendar_sources": [
+      {
+        "provider": "python-holidays",
+        "source": "calculated",
+        "warning": "Using a calculated Philippine holiday calendar. Special or future proclaimed dates may differ; verify before collection.",
+        "year": 2026
+      },
+      {
+        "provider": "python-holidays",
+        "source": "calculated",
+        "warning": "Using a calculated Philippine holiday calendar. Special or future proclaimed dates may differ; verify before collection.",
+        "year": 2027
+      },
+      {
+        "provider": "python-holidays",
+        "source": "calculated",
+        "warning": "Using a calculated Philippine holiday calendar. Special or future proclaimed dates may differ; verify before collection.",
+        "year": 2028
+      }
+    ],
+    "data": [
+      {
+        "balance": 11841.73,
+        "due_date": "2026-11-01",
+        "holiday": "All Saints' Day",
+        "installment": 1,
+        "interest": 78.13,
+        "payment": 736.4,
+        "principal": 658.27,
+        "shifted": true,
+        "suggested_date": "2026-11-03"
+      },
+      {
+        "balance": 11179.34,
+        "due_date": "2026-12-01",
+        "holiday": "",
+        "installment": 2,
+        "interest": 74.01,
+        "payment": 736.4,
+        "principal": 662.39,
+        "shifted": false,
+        "suggested_date": "2026-12-01"
+      },
+      {
+        "balance": 10512.81,
+        "due_date": "2027-01-01",
+        "holiday": "New Year's Day",
+        "installment": 3,
+        "interest": 69.87,
+        "payment": 736.4,
+        "principal": 666.53,
+        "shifted": true,
+        "suggested_date": "2027-01-04"
+      },
+      {
+        "balance": 9842.12,
+        "due_date": "2027-02-01",
+        "holiday": "",
+        "installment": 4,
+        "interest": 65.71,
+        "payment": 736.4,
+        "principal": 670.69,
+        "shifted": false,
+        "suggested_date": "2027-02-01"
+      },
+      {
+        "balance": 9167.23,
+        "due_date": "2027-03-01",
+        "holiday": "",
+        "installment": 5,
+        "interest": 61.51,
+        "payment": 736.4,
+        "principal": 674.89,
+        "shifted": false,
+        "suggested_date": "2027-03-01"
+      },
+      {
+        "balance": 8488.13,
+        "due_date": "2027-04-01",
+        "holiday": "",
+        "installment": 6,
+        "interest": 57.3,
+        "payment": 736.4,
+        "principal": 679.1,
+        "shifted": false,
+        "suggested_date": "2027-04-01"
+      },
+      {
+        "balance": 7804.78,
+        "due_date": "2027-05-01",
+        "holiday": "Labor Day",
+        "installment": 7,
+        "interest": 53.05,
+        "payment": 736.4,
+        "principal": 683.35,
+        "shifted": true,
+        "suggested_date": "2027-05-03"
+      },
+      {
+        "balance": 7117.16,
+        "due_date": "2027-06-01",
+        "holiday": "",
+        "installment": 8,
+        "interest": 48.78,
+        "payment": 736.4,
+        "principal": 687.62,
+        "shifted": false,
+        "suggested_date": "2027-06-01"
+      },
+      {
+        "balance": 6425.24,
+        "due_date": "2027-07-01",
+        "holiday": "",
+        "installment": 9,
+        "interest": 44.48,
+        "payment": 736.4,
+        "principal": 691.92,
+        "shifted": false,
+        "suggested_date": "2027-07-01"
+      },
+      {
+        "balance": 5729.0,
+        "due_date": "2027-08-01",
+        "holiday": "",
+        "installment": 10,
+        "interest": 40.16,
+        "payment": 736.4,
+        "principal": 696.24,
+        "shifted": true,
+        "suggested_date": "2027-08-02"
+      },
+      {
+        "balance": 5028.41,
+        "due_date": "2027-09-01",
+        "holiday": "",
+        "installment": 11,
+        "interest": 35.81,
+        "payment": 736.4,
+        "principal": 700.59,
+        "shifted": false,
+        "suggested_date": "2027-09-01"
+      },
+      {
+        "balance": 4323.44,
+        "due_date": "2027-10-01",
+        "holiday": "",
+        "installment": 12,
+        "interest": 31.43,
+        "payment": 736.4,
+        "principal": 704.97,
+        "shifted": false,
+        "suggested_date": "2027-10-01"
+      },
+      {
+        "balance": 3614.06,
+        "due_date": "2027-11-01",
+        "holiday": "All Saints' Day",
+        "installment": 13,
+        "interest": 27.02,
+        "payment": 736.4,
+        "principal": 709.38,
+        "shifted": true,
+        "suggested_date": "2027-11-03"
+      },
+      {
+        "balance": 2900.25,
+        "due_date": "2027-12-01",
+        "holiday": "",
+        "installment": 14,
+        "interest": 22.59,
+        "payment": 736.4,
+        "principal": 713.81,
+        "shifted": false,
+        "suggested_date": "2027-12-01"
+      },
+      {
+        "balance": 2181.98,
+        "due_date": "2028-01-01",
+        "holiday": "New Year's Day",
+        "installment": 15,
+        "interest": 18.13,
+        "payment": 736.4,
+        "principal": 718.27,
+        "shifted": true,
+        "suggested_date": "2028-01-03"
+      },
+      {
+        "balance": 1459.22,
+        "due_date": "2028-02-01",
+        "holiday": "",
+        "installment": 16,
+        "interest": 13.64,
+        "payment": 736.4,
+        "principal": 722.76,
+        "shifted": false,
+        "suggested_date": "2028-02-01"
+      },
+      {
+        "balance": 731.94,
+        "due_date": "2028-03-01",
+        "holiday": "",
+        "installment": 17,
+        "interest": 9.12,
+        "payment": 736.4,
+        "principal": 727.28,
+        "shifted": false,
+        "suggested_date": "2028-03-01"
+      },
+      {
+        "balance": 0.0,
+        "due_date": "2028-04-01",
+        "holiday": "",
+        "installment": 18,
+        "interest": 4.57,
+        "payment": 736.51,
+        "principal": 731.94,
+        "shifted": true,
+        "suggested_date": "2028-04-03"
+      }
+    ],
+    "degraded": true,
+    "note": "Suggested collection dates only. Contractual dates and interest are unchanged. Using a calculated Philippine holiday calendar. Special or future proclaimed dates may differ; verify before collection."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "Manual sign-in: no role-fill buttons or exposed passwords",
+    "One admin and an empty dashboard without preloaded members or loans",
+    "Phone menu includes a visible labeled Sign out button",
+    "Admin registers and edits a member with immediate login access",
+    "Share contribution and withdrawal leave the correct separate capital balance",
+    "Configured interest/term preview uses the Python calculation API",
+    "New member signs in manually and sees their own capital and empty loan portfolio",
+    "Member request stays pending until the admin clicks Approve loan",
+    "An unpaid approved loan can be edited and deleted before payment history",
+    "Explicit Reject/Approve buttons work; a posted payment updates balance to PHP 11,000",
+    "Holiday-provider timeout uses a clearly labeled fallback without changing the loan",
+    "Delinquent report uses the cutoff date and exports a dedicated CSV",
+    "Project tools retain the required six-stage pipeline and rejected-row log",
+    "Core pages and project tools fit phone, tablet and laptop widths (390, 768, 1024, 1280px)",
+    "Required architecture light/dark and six before/after images remain available",
+    "Admin can delete a member without capital, applications or loans"
+  ],
+  "javascript_errors": [],
+  "server_errors": [],
+  "initial_state": "one admin, zero preloaded members/loans",
+  "viewports": {
+    "desktop": [
+      1440,
+      1000
+    ],
+    "phone": [
+      390,
+      844
+    ]
+  }
+}

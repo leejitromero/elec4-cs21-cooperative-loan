@@ -1,0 +1,128 @@
+# Paano gamitin ang Coop Ledger
+
+Normal workspace: **isang admin, walang naka-load na members, loans o payments.** Walang automatic login o approval. Kayo ang maglalagay ng records.
+
+## 1. Buksan at mag-login
+
+1. I-double-click ang **START.bat** sa project folder. Sa unang gamit, kailangan ng internet para sa Python packages. Panatilihing bukas ang terminal.
+2. Buksan ang **http://127.0.0.1:5001**.
+3. Buksan ang **instance/admin-credentials.txt**. Unang linya: email. Ikalawang linya: password. Default local email ang `admin@coop.local`; unique ang generated password.
+4. I-type ang email/password, saka pindutin ang **Sign in to workspace**. Gamitin ang **Show** kung gustong makita ang tina-type na password.
+
+Para sa local installation na iyon ang account file. Ang bagong extract ng ZIP na walang dating database ay gagawa ng sariling password. Sa hosted system, gamitin ang admin credentials na itinakda noong unang provisioning.
+
+## 2. Dalawang account type lang
+
+| Account | Gawain |
+|---|---|
+| **Admin** | Register/edit members; record share capital; approve/reject applications; post payments; view all loans/reports |
+| **Member** | View own capital, applications, schedule, payments and balance; submit loan application |
+
+Ang **bookkeeper at loan officer ay gumagamit ng admin workspace** sa project. Walang public self-registration: admin ang gumagawa ng member account.
+
+## 3. Ang simpleng flow
+
+**Register member → Member applies → Admin approves → System computes schedule → Admin posts payment → Balance and reports update.**
+
+Hiwalay na ledger ang share capital. Hindi ito automatic na ibinabawas sa utang.
+
+### Step 1 — Admin: gumawa ng member
+
+1. Mag-login bilang admin. Piliin ang **Members → Register member**.
+2. Ilagay ang unique member number, full name, email at **Initial password**. Optional ang phone/address. Kapag may phone number, dapat eksaktong 11 digits; bawal ang letters o symbols.
+3. Password: **10–128 characters**. Pindutin ang **Register member**.
+4. Ibigay sa member ang kanilang email at initial password. Puwede na silang mag-login.
+
+May **Edit** sa Members page para baguhin ang profile. Puwedeng i-delete lang kung wala pang share capital, application o loan history. Protected ang records na may financial history.
+
+### Step 2 — Admin: i-record ang share capital kung may hulog
+
+1. Sa **Members**, pindutin ang **Share capital** ng tamang member.
+2. Piliin ang contribution/withdrawal. Ilagay ang amount at date; optional ang reference at notes.
+3. I-submit ang entry. Tingnan ang running capital balance.
+
+Hindi puwedeng lumampas ang withdrawal sa dated capital balance o maulit ang reference. Preserved ang entries. Ang share capital ay member equity; ang loan payment ay pambayad sa utang. Magkaiba sila.
+
+### Step 3 — Member: mag-apply ng loan
+
+1. Mag-**Sign out** sa admin, saka mag-login gamit ang member email/password.
+2. Piliin ang **My applications → Apply for a loan**.
+3. Ilagay ang principal, annual interest rate, term in months, start date at purpose. Sariling member record lang ang puwedeng gamitin.
+4. Pindutin ang **Calculate estimate** para makita ang monthly estimate. Wala pa itong sine-save na loan.
+5. Pindutin ang **Submit application**. Magiging **Pending** ang status.
+
+Annual percentage ang rate: `12` means 12% bawat taon, hindi `0.12`. Bilang ng buwan ang term. Hindi puwedeng future-dated ang active loan start. **Pending = request pa lang; wala pang loan account.**
+
+### Step 4 — Admin: tanggapin o tanggihan ang pending
+
+1. Mag-Sign out sa member, saka mag-login bilang admin.
+2. Pumunta sa **Loan applications**. Nasa itaas ang pending review cards.
+3. Basahin ang member, principal at purpose. I-review ang final rate, term at start date.
+4. Pindutin ang **Approve loan** para tanggapin. Magiging Approved at gagawa ng **isang linked loan account at schedule**.
+5. Para tanggihan, maglagay ng reason sa decision note, saka **Reject application**. Walang loan na gagawin.
+
+**Manual ang approval.** Hindi na puwedeng ulitin ang review ng approved/rejected request. Pindutin ang loan link sa approved row para makita ang account.
+
+### Step 5 — Tingnan ang schedule at balance
+
+Sa **Loan accounts → piliin ang loan**, makikita ang principal, monthly installment, total repayable, recorded payments, contract balance, schedule at payment ledger.
+
+Sa schedule: due date, installment, principal portion, interest portion at principal remaining. First installment: isang buwan pagkatapos ng start date. Fixed monthly reducing-balance ang model; may rounding adjustment kung kailangan sa huling installment.
+
+**Contract balance = total scheduled payments − recorded payments.** Kasama ang scheduled interest. Iba ito sa principal remaining at hindi ito early-settlement quotation. Walang modeled penalties, fees o interest rebates.
+
+### Step 6 — Admin: mag-post ng natanggap na bayad
+
+1. Buksan ang tamang loan.
+2. Sa **Record a payment**, ilagay ang amount at payment date. Optional ang reference/notes; may unique generated reference kapag blanko.
+3. Pindutin ang **Post ledger payment**.
+4. Tingnan ang bagong ledger row, total payments at nabawasang balance.
+
+Mag-record lang ng natanggap na bayad. Bawal ang amount na higit sa balance, date bago ang loan start, future date o duplicate reference. Preserved ang posted payments; walang ordinaryong edit/delete. Member ay read-only sa payments. Automatic ang **balance calculation**, hindi ang payment posting.
+
+### Step 7 — Admin: reports
+
+1. Buksan ang **Reports & ledger**.
+2. Sa **Delinquent loans**, piliin ang **As-of date**.
+3. Tingnan ang unpaid overdue installments, overdue amount, oldest unpaid due date, days past due at aging group.
+4. I-download ang CSV kung kailangan.
+
+Overdue lang ang unpaid installment na due **bago** sa cutoff. Hindi pa overdue ang due-today. Payments hanggang cutoff lang ang kasama sa historical report. Kapag walang overdue, tama lang na blanko ang report.
+
+## 4. Paano mag-logout
+
+Pindutin ang **Sign out** sa navigation, sa ilalim ng profile. Babalik sa login page. Sa phone, mag-scroll sa navigation kung kailangan.
+
+Mag-Sign out bago magpalit ng account sa iisang browser. Puwede ring magkahiwalay na browser profiles para sa admin/member. Ang pagsara lang ng tab ay hindi Sign out.
+
+## 5. Project tools
+
+Nakatiklop ito para simple ang daily navigation. Para lang sa technical presentation:
+
+- **Processing pipeline:** six-stage CSV processing. Staging records ito; hindi nagdadagdag ng actual member loans/payments.
+- **System architecture:** flow at modules.
+- **Before / after:** comparison required sa course guide.
+
+**Check holidays** sa loan schedule gives collection-date suggestions with source/fallback label; hindi nito binabago ang contract dates o interest. Nakatago ang optional online test-checkout card kapag walang provider configuration. Manual payment ang normal na flow.
+
+## 6. Common concerns
+
+| Concern | Gawin |
+|---|---|
+| Blanko ang dashboard | Tama sa clean start. Mag-register ng member at sundan ang flow. |
+| Walang member account | Admin muna ang mag-register kasama ang initial password. |
+| Hindi ma-approve | Admin dapat; buksan ang Pending card. I-check ang rate, term at date. |
+| Hindi ma-delete | May protected history. Huwag burahin ang database para makalusot. |
+| Session expired | Refresh; mag-login ulit kung kailangan. |
+| Hindi mabuksan ang localhost | Start START.bat at panatilihing bukas ang terminal. |
+| Wrong password | I-check ang tamang account file/email. Walang password-recovery screen sa version na ito. |
+
+Nasa **instance/cooperative.db** ang local records. Panatilihin ang buong `instance/`. Huwag itong i-delete para maglinis ng Explorer. Ang dating workspace ay naka-backup sa `instance/backups/`, hindi kasama sa submission ZIP.
+
+## 7. School submission
+
+Implemented at locally tested ang limang CS-21 core features. May hiwalay na PDF requirement na **20 sample users bawat role at 20+ main records**. Hindi iyon natutugunan ng sadyang empty daily workspace.
+
+Walang samples sa normal startup. Kapag kailangan na sa class preparation, may **optional separate presentation-database command** sa [README section 12](README.md#12-database-setup-and-sample-data). Hindi nito pinapalitan ang normal database. Huwag muna itong patakbuhin kung malinis na workspace ang gusto ninyo.
+
+Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa actual hosting: [DEPLOYMENT.md](DEPLOYMENT.md). Hindi pa completed ang public deployment o actual provider checkout.

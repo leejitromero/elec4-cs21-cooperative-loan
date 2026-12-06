@@ -1,0 +1,28 @@
+name: Python verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt pytest==9.2.0
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pytest -q
+      - run: python -m scripts.vercel_build
+      - run: python -m scripts.compare_tests
+      - run: python -m pipeline.run
+      - run: python -m scripts.preflight
+      - run: python -m scripts.seed --samples
+      - run: python -m scripts.preflight --presentation
+      - run: python -m scripts.smoke_server

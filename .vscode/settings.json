@@ -1,0 +1,22 @@
+{
+  "files.exclude": {
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/.pytest_cache": true,
+    "**/data/processed": true,
+    "**/instance/holidays": true,
+    "**/instance/*.log": true,
+    "**/instance/*.pid": true,
+    "**/public": true,
+    "**/.vercel": true,
+    "**/instance/backups": true
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/instance": true,
+    "**/data/processed": true,
+    "**/public": true
+  }
+}
