@@ -387,6 +387,7 @@ AI-assisted code must be reviewed, understood and explained by the group. This R
 | Full name | GitHub | Actual contribution |
 |---|---|---|
 | Jit Lee S. Romero | [leejitromero](https://github.com/leejitromero) | Repository owner and project maintainer; AI assistance disclosed in section 16. Confirm personally reviewed/authored feature ownership before defense. |
-| Additional members, if any | Not yet supplied | Add only actual contributors and their own work |
+| Kentwinsley R. Maravilla | Not yet supplied | Confirm individual feature ownership and own GitHub contributions before defense. |
+| Cristopher T. Domantay | Not yet supplied | Confirm individual feature ownership and own GitHub contributions before defense. |
 
 The guide allows at most three members. The first repository upload is a current snapshot of this AI-assisted local build, not evidence of weeks of individual work. Each actual member must contribute their own real work, use their own account and have PRs reviewed by another member. Do not backdate commits or manufacture contributor history. Update this table with actual feature ownership before submission.

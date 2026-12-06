@@ -75,7 +75,6 @@ code { background: var(--green-pale); padding: 3px 6px; border-radius: 5px; over
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 17px; min-width: 0; }
 .breadcrumb { font-size: 12px; color: #586e61; }
 .breadcrumb > span { color: #a2afa6; margin: 0 10px; }
-.topbar-date { border-left: 1px solid var(--line); padding-left: 17px; font-size: 11px; color: var(--muted); }
 .topbar-role { font-size: 11px; font-weight: 600; color: #456352; background: #edf3ed; border: 1px solid #e0e9de; padding: 5px 11px; border-radius: 30px; }
 .mobile-menu { display: none !important; }
 main { max-width: 1700px; margin: auto; padding: 34px 34px 22px; }
@@ -99,6 +98,8 @@ main { max-width: 1700px; margin: auto; padding: 34px 34px 22px; }
 .welcome-line { display: flex; align-items: center; gap: 8px; margin-bottom: 17px; font-size: 12px; color: var(--muted); }
 .welcome-date { margin-left: auto; font-size: 11px; }
 .page-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); color: #697a6d; font-size: 10px; }
+.team-credits { display: flex; flex-wrap: wrap; gap: 4px 8px; max-width: 100%; line-height: 1.8; }
+.team-credits > span:last-child { overflow-wrap: anywhere; }
 
 /* Cards and summaries. */
 .card { min-width: 0; padding: 25px; margin-bottom: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: var(--shadow); }
@@ -402,7 +403,7 @@ input[type=file]::file-selector-button { border: 0; border-radius: 6px; backgrou
   .topbar-right { gap: 9px; }
   .breadcrumb { font-size: 11px; }
   .breadcrumb > span { margin: 0 5px; }
-  .topbar-date, .topbar-role { display: none; }
+  .topbar-role { display: none; }
   main { padding: 25px 18px 20px; }
   .page-heading { align-items: start; flex-direction: column; gap: 18px; margin-bottom: 23px; }
   .page-description { font-size: 13px; }
