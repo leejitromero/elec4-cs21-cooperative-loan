@@ -150,3 +150,30 @@ class IntegrationTests(AppCase):
         get.assert_not_called()
         with self.app.app_context(),connect() as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM payments WHERE reference='ps-unit-1'").fetchone()[0],0)
+
+
+    @patch('loan_app.services.requests.post')
+    def test_member_can_checkout_again_after_expiry_without_duplicate_customer(self, post):
+        self.configure_payment();self.login('member')
+        seen=set()
+        def provider_response(*args, **kwargs):
+            customer_ref=kwargs['json']['customer']['reference_id']
+            if customer_ref in seen:
+                raise requests.HTTPError('409 duplicate inline customer reference')
+            seen.add(customer_ref)
+            response=Mock()
+            response.json.return_value={'payment_session_id':f'ps-cycle-{len(seen)}',
+                                        'payment_link_url':f'https://checkout-staging.xendit.co/sessions/ps-cycle-{len(seen)}'}
+            return response
+        post.side_effect=provider_response
+        first=self.mutate('/api/loans/1/checkout')
+        self.assertEqual(first.status_code,201)
+        self.assertEqual(self.mutate('/api/loans/1/checkout').status_code,200)
+        self.assertEqual(post.call_count,1)
+        with self.app.app_context(),connect() as db:
+            db.execute("UPDATE payment_requests SET status='EXPIRED' WHERE id=?",(first.json['id'],))
+        second=self.mutate('/api/loans/1/checkout')
+        self.assertEqual(second.status_code,201)
+        self.assertNotEqual(first.json['id'],second.json['id'])
+        self.assertEqual(first.json['amount'],second.json['amount'])
+        self.assertEqual(post.call_count,2)

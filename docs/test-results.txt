@@ -87,12 +87,13 @@ test_dashboard_id_requires_verified_completion_and_is_idempotent (test_services.
 test_expired_canceled_unconfirmed_and_mismatch (test_services.IntegrationTests.test_expired_canceled_unconfirmed_and_mismatch) ... ok
 test_holidays_success_cache_and_adjustment (test_services.IntegrationTests.test_holidays_success_cache_and_adjustment) ... ok
 test_holidays_timeout_rate_limit_and_bad_payload (test_services.IntegrationTests.test_holidays_timeout_rate_limit_and_bad_payload) ... ok
+test_member_can_checkout_again_after_expiry_without_duplicate_customer (test_services.IntegrationTests.test_member_can_checkout_again_after_expiry_without_duplicate_customer) ... ok
 test_payment_configuration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok
 test_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok
 test_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
 
 ----------------------------------------------------------------------
-Ran 93 tests in 32.668s
+Ran 94 tests in 32.027s
 
 OK

@@ -1,25 +1,25 @@
 {
   "checked_at": "2026-12-09",
   "status": "PASS",
-  "tests": 93,
+  "tests": 94,
   "checks": [
     {
-      "check": "webhook regression",
+      "check": "payment regressions",
       "exit_code": 0,
-      "seconds": 4.72,
-      "output_tail": "ey_rejected (tests.test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok\ntest_payment_verification_timeout_retriable (tests.test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok\ntest_unregistered_dashboard_probe_is_acknowledged_without_credit (tests.test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (tests.test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 3.701s\n\nOK\n"
+      "seconds": 5.12,
+      "output_tail": "gistered_dashboard_probe_is_acknowledged_without_credit (tests.test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (tests.test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 4.205s\n\nOK\n"
     },
     {
       "check": "unittest",
       "exit_code": 0,
-      "seconds": 33.34,
-      "output_tail": "onfiguration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok\ntest_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok\ntest_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 93 tests in 32.668s\n\nOK\n"
+      "seconds": 32.93,
+      "output_tail": "k\ntest_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 94 tests in 32.027s\n\nOK\n"
     },
     {
       "check": "pytest",
       "exit_code": 0,
-      "seconds": 34.1,
-      "output_tail": "\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  C:\\Users\\leeji\\OneDrive\\Desktop\\ELEC-3_4-FINAL-CASE\\elec4-cs21\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path C:\\Users\\leeji\\OneDrive\\Desktop\\ELEC-3_4-FINAL-CASE\\elec4-cs21\\.pytest_cache\\v\\cache\\nodeids: [Errno 13] Permission denied: 'C:\\\\Users\\\\leeji\\\\OneDrive\\\\Desktop\\\\ELEC-3_4-FINAL-CASE\\\\elec4-cs21\\\\.pytest_cache\\\\v\\\\cache\\\\nodeids'\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n93 passed, 1 warning, 77 subtests passed in 33.31s\n"
+      "seconds": 34.89,
+      "output_tail": "............................... [ 32%]\n...............................................................                                              [100%]\n94 passed, 77 subtests passed in 34.06s\n"
     }
   ],
   "scope": "Isolated local SQLite regression checks. External requests are mocked; no actual provider payment claimed.",
@@ -43,5 +43,6 @@
     "provider_payment_completed": false,
     "production_financial_records_written": false,
     "scope": "One uncompleted Xendit TEST checkout for configuration verification only. It is not registered to a live loan and must not be used as payment proof."
-  }
+  },
+  "repeated_checkout": "PASS - provider duplicate-customer behavior covered; pending checkout reused and new checkout works after expiry"
 }

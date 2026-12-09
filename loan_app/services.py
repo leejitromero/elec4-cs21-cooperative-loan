@@ -172,9 +172,10 @@ class PaymentService:
         return isinstance(provider_id, str) and re.fullmatch(r'ps-[A-Za-z0-9-]{1,80}', provider_id) is not None
 
     def create_checkout(self, loan, amount, reference):
+        # Inline customer objects create a new provider customer, so each checkout needs a unique reference.
         payload = {'reference_id': reference, 'session_type': 'PAY', 'mode': 'PAYMENT_LINK',
                    'amount': float(amount), 'currency': 'PHP', 'country': 'PH',
-                   'customer': {'reference_id': f'coopmember{loan["member_id"]}', 'type': 'INDIVIDUAL',
+                   'customer': {'reference_id': reference, 'type': 'INDIVIDUAL',
                                 'individual_detail': {'given_names': 'Demo', 'surname': 'Member'}},
                    'description': f'Academic TEST loan LN-{loan["id"]:04d} installment',
                    'capture_method': 'AUTOMATIC'}

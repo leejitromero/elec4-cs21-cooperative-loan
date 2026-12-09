@@ -345,7 +345,7 @@ python -m scripts.smoke_server
 python -m pytest -q
 ```
 
-The updated runtime passed **93 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
+The updated runtime passed **94 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
 
 The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
 
@@ -388,7 +388,7 @@ The exact short prompt and accepted baseline live in [ai-slop/PROMPT.md](ai-slop
 | Accessibility | Sparse labels and focus support | Labels, focus cues, skip link and live regions |
 | Responsiveness | Fixed desktop width | Responsive phone layout and contained table scrolling |
 | Performance | Static placeholder metrics | Database-backed metrics and cached holiday results |
-| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 93-test suite passes |
+| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 94-test suite passes |
 | Documentation | No operational guide | 17-section README and saved evidence |
 
 Desktop: [before](loan_app/static/evidence/before-desktop.png) / [after](loan_app/static/evidence/after-desktop.png). Phone: [before](loan_app/static/evidence/before-mobile.png) / [after](loan_app/static/evidence/after-mobile.png). Feature: [before](loan_app/static/evidence/feature-before.png) / [after](loan_app/static/evidence/feature-after.png). View the side-by-side [/compare](http://127.0.0.1:5001/compare) page.
