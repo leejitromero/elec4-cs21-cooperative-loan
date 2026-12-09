@@ -32,7 +32,7 @@ def inspect(app, deployment=False, presentation=False):
         count=db.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0]
         check('Administrator account',count>=1,'At least one administrator can manage the workspace.')
         if presentation:
-            for role in ('admin','member'):
+            for role in ('admin','bookkeeper','loan_officer','member'):
                 count=db.execute('SELECT COUNT(*) FROM users WHERE role=?',(role,)).fetchone()[0]
                 check(role+' sample accounts',count>=20,f'{count} accounts; minimum 20 for the school presentation.')
             for table in ('members','share_entries','loan_applications','loans','payments','payment_requests','pipeline_records','pipeline_runs'):

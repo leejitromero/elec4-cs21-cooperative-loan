@@ -8,7 +8,7 @@ from flask import Blueprint, abort, current_app, flash, g, redirect, render_temp
 from werkzeug.security import check_password_hash
 
 from config import BASE_DIR
-from .auth import signed, admin_only, owns
+from .auth import signed, admin_only, owns, permission_required
 from .calculations import money
 from .db import connect
 from .domain import account, portfolio, share_ledger, application_list, report_date, delinquent_report
@@ -62,7 +62,7 @@ def home():
 
 
 @web.get('/members')
-@admin_only
+@permission_required('view_members')
 def members():
     search = request.args.get('q', '').strip()[:100]
     with connect() as db:
@@ -75,13 +75,22 @@ def members():
 
 
 @web.get('/members/new')
-@admin_only
+@permission_required('manage_members')
 def new_member():
     return render_template('member_form.html', member=None)
 
 
-@web.get('/members/<int:member_id>/edit')
+@web.get('/staff')
 @admin_only
+def staff():
+    with connect() as db:
+        rows = [dict(row) for row in db.execute(
+            "SELECT id,name,email,role FROM users WHERE role!='member' ORDER BY role,name")]
+    return render_template('staff.html', staff=rows)
+
+
+@web.get('/members/<int:member_id>/edit')
+@permission_required('manage_members')
 def edit_member(member_id):
     with connect() as db:
         member = db.execute('SELECT * FROM members WHERE id=?', (member_id,)).fetchone()
@@ -106,7 +115,7 @@ def loans():
 
 @web.route('/loans/new')
 @web.route('/loan/<int:loan_id>/edit')
-@admin_only
+@permission_required('review_loans')
 def loan_form(loan_id=None):
     with connect() as db:
         members = db.execute("SELECT * FROM members WHERE status='active' ORDER BY name").fetchall()
@@ -148,7 +157,7 @@ def applications():
 
 
 @web.get('/applications/new')
-@signed
+@permission_required('submit_application')
 def application_form():
     with connect() as db:
         members = db.execute("SELECT * FROM members WHERE status='active'" +
@@ -172,7 +181,7 @@ def loan_detail(loan_id):
 
 
 @web.get('/reports')
-@admin_only
+@permission_required('view_reports')
 def reports():
     as_of = report_date(request.args.get('as_of'))
     with connect() as db:
@@ -191,7 +200,7 @@ def csv_safe(value):
 
 
 @web.get('/reports.csv')
-@admin_only
+@permission_required('view_reports')
 def report_csv():
     as_of = report_date(request.args.get('as_of'))
     overdue_only = request.args.get('view') == 'delinquent'
@@ -210,7 +219,7 @@ def report_csv():
 
 
 @web.get('/pipeline')
-@admin_only
+@permission_required('run_pipeline')
 def pipeline():
     return render_template('pipeline.html')
 

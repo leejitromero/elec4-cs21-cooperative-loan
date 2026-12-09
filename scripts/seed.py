@@ -28,6 +28,24 @@ OFFICER_NAMES = (
     'Pauline Theresa Agustin', 'Ricardo Jerome Pineda', 'Stephanie Joy Serrano',
     'Timothy Allan Caballero', 'Veronica Elise Espinosa',
 )
+BOOKKEEPER_NAMES = (
+    'Andrea Mae Salcedo', 'Benjamin Luis Cortez', 'Celine Rose Estrada',
+    'Daniel Paul Fuentes', 'Erika Joy Alonzo', 'Francis Miguel Padilla',
+    'Giselle Anne Velarde', 'Harold James Cabrera', 'Isabel Marie Robredo',
+    'Jerome Carlo Pineda', 'Katrina Louise Buenaventura', 'Lorenzo Rafael Cruz',
+    'Marissa Jane Espino', 'Nathaniel Mark Rosales', 'Olivia Grace Javier',
+    'Patrick Noel Solis', 'Queenie Faith Manzano', 'Ramon Philip De Leon',
+    'Sophia Claire Angeles', 'Victor Emmanuel Perez',
+)
+ADMIN_NAMES = (
+    'Aaron Matthew Velasco', 'Bianca Isabel Salazar', 'Cedric Paulo Valdez',
+    'Denise Camille Ocampo', 'Ethan Joseph Natividad', 'Fiona Marie Pascual',
+    'Gavin Michael Macaraeg', 'Hazel Patricia Vergara', 'Ian Dominic Sison',
+    'Janelle Nicole Abad', 'Kyle Benedict Gonzales', 'Leah Frances Mercado',
+    'Martin Gabriel Aguilar', 'Nicole Andrea Fernandez', 'Owen Christian Reyes',
+    'Phoebe Angela Castillo', 'Riley Anton Mendoza', 'Serena Joy Villanueva',
+    'Theo Rafael Gutierrez', 'Yvonne Claire Santiago',
+)
 PURPOSES = ('Small business', 'Education', 'Home improvement', 'Farm supplies', 'Emergency fund')
 
 
@@ -37,8 +55,42 @@ def sample_credentials():
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         path.write_text(secrets.token_urlsafe(12) + '\n' + secrets.token_urlsafe(12) + '\n', encoding='utf-8')
-    admin, member = path.read_text(encoding='utf-8').splitlines()[:2]
-    return {'admin': admin, 'member': member}
+    lines = path.read_text(encoding='utf-8').splitlines()
+    if len(lines) == 2:
+        lines.append('Bookkeep' + str(secrets.randbelow(900000) + 100000))
+        path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    admin, member, bookkeeper = lines[:3]
+    return {'admin': admin, 'member': member, 'bookkeeper': bookkeeper, 'loan_officer': admin}
+
+
+def seed_staff_samples(hosted=False):
+    """Explicit, idempotent role upgrade; never changes owner hashes or ledger rows."""
+    marker = 'presentation-staff-roles-v2'
+    credentials = sample_credentials()
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if db.execute('SELECT 1 FROM app_migrations WHERE name=?', (marker,)).fetchone():
+            return False
+        hashes = {role: generate_password_hash(credentials[role]) for role in ('admin', 'bookkeeper', 'loan_officer')}
+        for role, names in [('admin', ADMIN_NAMES), ('bookkeeper', BOOKKEEPER_NAMES), ('loan_officer', OFFICER_NAMES)]:
+            for i, name in enumerate(names, 1):
+                if hosted:
+                    prefix = 'officer' if role == 'loan_officer' else role
+                    email = f'{prefix}{i:02d}@coop.example'
+                else:
+                    prefix = role
+                    email = ('admin@coop.demo' if i == 1 else f'admin{i}@coop.demo') if role == 'admin' else f'{prefix}{i}@coop.demo'
+                existing = db.execute('SELECT id,name,role FROM users WHERE email=?', (email,)).fetchone()
+                if existing:
+                    if hosted and role == 'loan_officer' and existing['role'] == 'admin' and existing['name'] == name:
+                        db.execute("UPDATE users SET role='loan_officer' WHERE id=?", (existing['id'],))
+                    elif existing['role'] != role:
+                        raise ValueError('A reserved staff email belongs to another role. No account was replaced.')
+                    continue
+                db.execute('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)',
+                           (name, email, hashes[role], role))
+        db.execute('INSERT INTO app_migrations(name) VALUES(?)', (marker,))
+    return True
 
 
 def seed_capital_and_applications():
@@ -75,13 +127,14 @@ def seed_samples():
             db.execute('INSERT INTO users(email,name,password_hash,role,member_id) VALUES(?,?,?,?,?)',
                        (email, name, hashes['member'], 'member', i))
             db.execute('INSERT INTO users(email,name,password_hash,role) VALUES(?,?,?,?)',
-                       ('admin@coop.demo' if i == 1 else f'admin{i}@coop.demo', OFFICER_NAMES[i-1], hashes['admin'], 'admin'))
+                       ('admin@coop.demo' if i == 1 else f'admin{i}@coop.demo', ADMIN_NAMES[i-1], hashes['admin'], 'admin'))
             db.execute('INSERT INTO loans(id,member_id,principal,annual_rate,term_months,purpose,start_date) VALUES(?,?,?,?,?,?,?)',
                        (i, i, 10000+i*2500, 6+i%5*1.5, 12+i%3*6, PURPOSES[(i-1)%5], '2026-10-01'))
             db.execute('INSERT INTO payments(loan_id,amount,paid_on,reference,notes,source) VALUES(?,?,?,?,?,?)',
                        (i, 500+i*25, '2026-11-01', f'DEMO-{i:04d}', 'Fictional opening ledger entry', 'seed'))
             db.execute('INSERT INTO payment_requests(loan_id,provider_id,reference,amount,status) VALUES(?,?,?,?,?)',
                        (i, f'SIMULATED-{i:04d}', f'SEED-REQUEST-{i:04d}', 500+i*25, 'SIMULATED'))
+    seed_staff_samples()
     from pipeline.run import execute_pipeline
     for i in range(20):
         execute_pipeline((BASE_DIR / 'data' / 'raw' / 'loans.csv').read_text(encoding='utf-8'),
@@ -190,6 +243,7 @@ def seed_hosted_samples():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('INSERT INTO app_migrations(name) VALUES(?)', (marker,))
+    seed_staff_samples(hosted=True)
     return True
 
 
@@ -198,6 +252,9 @@ def main():
     options = parser.add_mutually_exclusive_group()
     options.add_argument('--samples', action='store_true', help='Prepare a separate local presentation database; normal data is unchanged.')
     options.add_argument('--hosted-samples', action='store_true', help='Explicitly add fictional presentation records to the configured remote database, preserving existing accounts/history.')
+    options.add_argument('--staff-samples', action='store_true', help='Explicitly add/upgrade staff role fixtures without adding financial records.')
+    options.add_argument('--upgrade-roles', action='store_true', help='Explicitly migrate an existing role constraint and add the four-role presentation staff accounts.')
+    parser.add_argument('--backup-confirmed', action='store_true', help='Confirm an existing private backup before an intentional hosted role migration.')
     args = parser.parse_args()
     from app import create_app
     settings = {}
@@ -206,23 +263,41 @@ def main():
                     'TURSO_DATABASE_URL': '', 'TURSO_AUTH_TOKEN': '',
                     'CREDENTIALS_FILE': BASE_DIR / 'instance/presentation-credentials.txt'}
     app = create_app(settings)
+    if args.upgrade_roles:
+        if app.config.get('TURSO_DATABASE_URL') and not args.backup_confirmed:
+            raise SystemExit('Hosted role upgrades require a verified private backup and --backup-confirmed. No role migration was run.')
+        from loan_app.db import migrate_roles
+        app.config['CREDENTIALS_FILE'] = BASE_DIR / 'instance/hosted-sample-credentials.txt'
+        with app.app_context():
+            migrate_roles()
+            seed_staff_samples(hosted=bool(app.config.get('TURSO_DATABASE_URL')))
     if args.hosted_samples:
         if not app.config.get('TURSO_DATABASE_URL'):
             raise SystemExit('--hosted-samples requires an explicitly configured remote database.')
         app.config['CREDENTIALS_FILE'] = BASE_DIR / 'instance/hosted-sample-credentials.txt'
         with app.app_context():
             seed_hosted_samples()
+            seed_staff_samples(hosted=True)
+    if args.staff_samples or args.samples:
+        if args.staff_samples:
+            app.config['CREDENTIALS_FILE'] = BASE_DIR / 'instance/hosted-sample-credentials.txt'
+        with app.app_context():
+            seed_staff_samples(hosted=bool(app.config.get('TURSO_DATABASE_URL')))
     with app.app_context(), connect() as db:
         for table in ('users', 'members', 'share_entries', 'loan_applications', 'loans', 'payments',
                       'payment_requests', 'pipeline_records', 'pipeline_runs'):
             print(f'{table}: {db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]}')
-    if args.hosted_samples:
+    if args.upgrade_roles:
+        print('Role schema and staff presentation accounts upgraded explicitly. Existing ledger records and owner credentials preserved.')
+    elif args.hosted_samples:
         print('Hosted presentation records added once; existing accounts and history preserved.')
         print('Generated sample passwords: instance/hosted-sample-credentials.txt; keep private.')
     elif args.samples:
         print('Presentation data: instance/presentation.db; normal workspace was not replaced.')
         print('To present it, set DATABASE_PATH to that file before starting app.py.')
-        print('Sample passwords: instance/presentation-credentials.txt (first officer, second member).')
+        print('Sample passwords: instance/presentation-credentials.txt (administrator/loan officer, member, bookkeeper).')
+    elif args.staff_samples:
+        print('Staff sample roles loaded explicitly. Existing financial records preserved.')
     else:
         print('Clean workspace initialized. Admin account: instance/admin-credentials.txt, or your configured hosting credentials.')
 

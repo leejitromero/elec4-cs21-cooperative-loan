@@ -131,7 +131,7 @@ class ApiTests(AppCase):
         with self.app.app_context():
             seed_samples()
             with connect() as db:
-                for role in ('admin','member'):
+                for role in ('admin','bookkeeper','loan_officer','member'):
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM users WHERE role=?',(role,)).fetchone()[0],20)
                 for table in ('members','loans','payments','payment_requests','pipeline_records','pipeline_runs'):
                     self.assertGreaterEqual(db.execute('SELECT COUNT(*) FROM '+table).fetchone()[0],20)

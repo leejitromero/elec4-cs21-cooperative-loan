@@ -34,6 +34,8 @@ class HostedSampleTests(unittest.TestCase):
                 self.assertEqual(dict(db.execute('SELECT * FROM members WHERE id=?', (original['id'],)).fetchone()), original)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0], 21)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM users WHERE role='member'").fetchone()[0], 20)
+                for role in ('bookkeeper', 'loan_officer'):
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM users WHERE role=?', (role,)).fetchone()[0], 20)
                 for i, name in enumerate(MEMBER_NAMES, 1):
                     profile = db.execute('SELECT id,name FROM members WHERE member_no=?', (f'SAMPLE-{i:04d}',)).fetchone()
                     login = db.execute('SELECT name,member_id FROM users WHERE email=?', (f'member{i:02d}@coop.example',)).fetchone()

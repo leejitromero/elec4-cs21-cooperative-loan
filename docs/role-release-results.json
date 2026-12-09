@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-09",
+  "status": "local_verified_hosted_upgrade_pending_approval",
+  "roles": [
+    "admin",
+    "bookkeeper",
+    "loan_officer",
+    "member"
+  ],
+  "local_presentation_counts": {
+    "admin": 20,
+    "bookkeeper": 20,
+    "loan_officer": 20,
+    "member": 20
+  },
+  "hosted_target_counts": {
+    "admin": 21,
+    "bookkeeper": 20,
+    "loan_officer": 20,
+    "member": 20
+  },
+  "checks": [
+    {
+      "check": "unittest",
+      "exit_code": 0,
+      "seconds": 38.27
+    },
+    {
+      "check": "pytest",
+      "exit_code": 0,
+      "seconds": 36.45
+    },
+    {
+      "check": "samples",
+      "exit_code": 0,
+      "seconds": 2.68
+    },
+    {
+      "check": "presentation",
+      "exit_code": 0,
+      "seconds": 1.05
+    },
+    {
+      "check": "preflight",
+      "exit_code": 0,
+      "seconds": 0.97
+    },
+    {
+      "check": "smoke",
+      "exit_code": 0,
+      "seconds": 2.21
+    },
+    {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 0.18
+    },
+    {
+      "check": "pipeline",
+      "exit_code": 0,
+      "seconds": 1.06
+    },
+    {
+      "check": "comparison",
+      "exit_code": 0,
+      "seconds": 0.72
+    },
+    {
+      "check": "browser",
+      "exit_code": 0,
+      "seconds": 47.9
+    }
+  ],
+  "browser_groups": 19,
+  "javascript_errors": [],
+  "server_errors": [],
+  "scope": "Isolated local databases; existing hosted users and financial records unchanged.",
+  "remaining": [
+    "Owner approval for private production backup and schema/role migration",
+    "Remote provider migration compatibility rehearsal",
+    "Deployment and hosted role verification",
+    "Genuine contributor review and actual Xendit sandbox proof"
+  ],
+  "unittest_tests": 90,
+  "pytest_tests": 90,
+  "pytest_subtests": 77,
+  "migration_tests": [
+    "Retains IDs, password hashes and audit foreign keys",
+    "Invalid foreign-key history rolls back the schema upgrade",
+    "Explicit staff fixtures preserve the owner and existing officer hashes"
+  ]
+}

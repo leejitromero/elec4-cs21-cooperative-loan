@@ -84,7 +84,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users (
           id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
           name TEXT NOT NULL, password_hash TEXT NOT NULL,
-          role TEXT NOT NULL CHECK(role IN ('admin','member')),
+          role TEXT NOT NULL CHECK(role IN ('admin','bookkeeper','loan_officer','member')),
           member_id INTEGER UNIQUE REFERENCES members(id) ON DELETE CASCADE);
         CREATE TABLE IF NOT EXISTS loans (
           id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES members(id),
@@ -130,6 +130,39 @@ def init_db():
         CREATE INDEX IF NOT EXISTS payments_loan ON payments(loan_id);
         CREATE INDEX IF NOT EXISTS loans_member ON loans(member_id);
         ''')
+    # Existing hosted schemas are upgraded only by an explicit maintenance step.
+    if not current_app.config.get('TURSO_DATABASE_URL'):
+        migrate_roles()
+
+
+def migrate_roles():
+    """Upgrade the old role constraint, preserving IDs, hashes and audit references.
+
+    SQLite's documented create/copy/drop/rename procedure runs in one transaction.
+    Foreign keys are disabled only on this migration connection, then checked.
+    No users are reclassified automatically; explicit sample loading handles that.
+    """
+    with connect() as db:
+        sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").fetchone()[0]
+        if 'bookkeeper' in sql and 'loan_officer' in sql:
+            return False
+        db.execute('PRAGMA foreign_keys = OFF')
+        if db.execute('PRAGMA foreign_keys').fetchone()[0] != 0:
+            raise RuntimeError('Role migration requires foreign keys disabled before its transaction.')
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('''CREATE TABLE users_role_upgrade (
+          id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          name TEXT NOT NULL, password_hash TEXT NOT NULL,
+          role TEXT NOT NULL CHECK(role IN ('admin','bookkeeper','loan_officer','member')),
+          member_id INTEGER UNIQUE REFERENCES members(id) ON DELETE CASCADE)''')
+        db.execute('INSERT INTO users_role_upgrade SELECT id,email,name,password_hash,role,member_id FROM users')
+        db.execute('DROP TABLE users')
+        db.execute('ALTER TABLE users_role_upgrade RENAME TO users')
+        if db.execute('PRAGMA foreign_key_check').fetchall():
+            raise RuntimeError('Role migration failed its foreign-key check; transaction rolled back.')
+        db.commit()
+        db.execute('PRAGMA foreign_keys = ON')
+        return True
 
 
 def admin_credentials():

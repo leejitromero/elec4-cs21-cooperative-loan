@@ -8,6 +8,6 @@ test_zero_interest (tests.test_contract.CalculationContract.test_zero_interest) 
 test_zero_months (tests.test_contract.CalculationContract.test_zero_months) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.008s
+Ran 8 tests in 0.002s
 
 OK

@@ -1,12 +1,16 @@
 # 1. Coop Ledger · ELEC4 CS-21
 
+**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+
+For step-by-step commands, sample inputs, database choices and deployment settings, see the [complete Taglish local setup, testing and deployment guide](LOCAL_SETUP_AND_DEPLOYMENT.md).
+
 [![Python verification](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions)
 
 **Cooperatives Loan Amortization and Member Ledger** — a Python application for member records, share capital, reviewed loan applications, amortization, payments and delinquent reporting.
 
 **Live system: [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app)** — deployed on 6 December 2026. Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
 
-Fresh local startup creates one administrator and no operational records. The live deployment now contains the explicitly requested fictional presentation dataset: 20 sample admins plus the preserved owner admin, 20 members, 20 loans and 20+ records in every main table. Login and approval remain manual; restarting never reloads samples. Genuine team contributions, peer review and a configured Xendit sandbox demonstration remain outstanding. See [DEPLOYMENT.md](DEPLOYMENT.md) and section 17.
+Fresh local startup creates one administrator and no operational records. The pre-upgrade live deployment contains the explicitly requested fictional presentation dataset: 20 sample admins plus the preserved owner admin, 20 members, 20 loans and 20+ records in every main table. Login and approval remain manual; restarting never reloads samples. Genuine team contributions, peer review and a configured Xendit sandbox demonstration remain outstanding. See [DEPLOYMENT.md](DEPLOYMENT.md) and section 17.
 
 New user? Start with the [complete user guide](USER_GUIDE.md) for login accounts, password location, sign out, and every officer/member workflow.
 
@@ -31,7 +35,7 @@ Small cooperatives compute loan amortization and member balances by hand, which 
 
 | CS-21 requirement | Implemented behavior |
 |---|---|
-| Intended users | Cooperative bookkeepers and loan officers share the officer workspace; members have their own restricted workspace |
+| Intended users | Separate Bookkeeper and Loan Officer workspaces, restricted member access, and Administrator oversight |
 | Member records and share capital | Member directory plus dated contributions/withdrawals, references and running equity balance |
 | Loan application, configurable interest and term | Members submit requests; officers approve/reject with reviewed rates and terms; approval creates one loan |
 | Amortization schedule generation | Fixed monthly reducing-balance schedule with Decimal rounding and zero-interest support |
@@ -40,7 +44,7 @@ Small cooperatives compute loan amortization and member balances by hand, which 
 | Suggested stack | Python, Flask, local SQLite, pytest; Vercel configuration with persistent SQLite-compatible Turso storage |
 | Syllabus topics | Arithmetic operators, loops, functions, classes/objects, exceptions and file I/O, mapped in section 7 |
 
-Share capital is member equity, not a loan repayment or an automatic debt offset. Officer access is shared by bookkeepers and loan officers; the project has two authorization roles (`admin` and `member`), not three separate permission levels.
+Share capital is member equity, not a loan repayment or an automatic debt offset. Four authorization roles are implemented: `admin`, `bookkeeper`, `loan_officer`, and `member`. Bookkeepers register/edit members, record capital and post payments. Loan officers review applications and manage unpaid loan terms. Staff read the cooperative portfolio/reports; only members are restricted to their own records. Administrators manage staff accounts and retain full oversight.
 
 The application provides consistent calculations across overview, loan details and reports; validates data before persistence; protects each member's records; and makes the processing pipeline inspectable. Officers administer the cooperative. Members view their own accounts and can open a configured test checkout.
 
@@ -50,7 +54,7 @@ The model is fixed-payment, monthly, reducing balance: `A = P*r/(1-(1+r)**(-n))`
 
 ## 3. Features and screenshots
 
-- Manual admin/member sign-in, database roles and hashed passwords; one administrator on a fresh local start. Hosted presentation records are explicitly loaded once. Bookkeepers and loan officers use the officer workspace.
+- Manual role-based sign-in, database roles and hashed passwords; one administrator on a fresh local start. Hosted presentation records are explicitly loaded once. Bookkeepers and loan officers have separate server-enforced write permissions; Administrator has staff-account management.
 - Member registration with immediate login access, editing, search and protected deletion.
 - Share-capital contributions and withdrawals with dated running balances and overdraw protection.
 - Member loan applications with officer approval/rejection and preserved decision history.
@@ -158,6 +162,9 @@ Acquire reads a bounded CSV; Validate separates invalid rows; Clean trims and re
 
 ## 8. RESTful API
 
+Permission source of truth: `loan_app/auth.py::PERMISSIONS`. `GET /api/staff` lists staff names/emails/roles; `POST /api/staff` creates an initial-password staff account. Both require Administrator. Passwords/hashes are never returned. New role samples are explicit and idempotent: local `python -m scripts.seed --samples` supplies 20 accounts in all four roles (80 total); the existing hosted upgrade targets 21 administrators including the owner, 20 bookkeepers, 20 loan officers and 20 members (81 total). Owner credentials, existing IDs and financial records are preserved.
+
+
 JSON errors consistently use `{"error":"Readable message"}`. Collections use `{"data":[...]}`. Session authentication is established through `/login`. Every JSON POST/PUT/DELETE requires `X-CSRF-Token`, obtained from the current page's `csrf-token` meta element. The webhook is exempt from session CSRF because it authenticates the provider token instead.
 
 Representative bodies:
@@ -173,32 +180,32 @@ Representative bodies:
 | Method | Path | Purpose / request body | Sample response | Required role |
 |---|---|---|---|---|
 | GET | `/api/dashboard` | Visible-portfolio metrics and actual scheduled projections; none | `200 {"loans":20,"projections":[...]}` | Signed in; member-scoped |
-| GET | `/api/members` | Member directory; none | `200 {"data":[{"id":1,...}]}` | Admin |
-| POST | `/api/members` | Register profile and login; member body above | `201 {"id":21,...}` | Admin |
-| GET | `/api/members/<id>` | One member; none | `200 {"id":1,...}` | Admin |
-| PUT | `/api/members/<id>` | Replace profile; member body without password | `200 {"id":21,...}` | Admin |
-| DELETE | `/api/members/<id>` | Delete a member without capital/application/loan history; none | `204`, or `409` with history | Admin |
-| GET | `/api/loans` | Loan resources; none | `200 {"data":[...]}` | Signed in; member-scoped |
-| POST | `/api/loans` | Create loan; loan body above | `201 {"id":21,"balance":12000,...}` | Admin |
-| GET | `/api/loans/<id>` | Terms, schedule and payments; none | `200 {"id":1,"schedule":[...],...}` | Admin / owning member |
-| PUT | `/api/loans/<id>` | Replace terms before payment/checkout; loan body | `200 {...}` or `409` | Admin |
-| DELETE | `/api/loans/<id>` | Delete without history; none | `204` or `409` | Admin |
-| GET | `/api/loans/<id>/payments` | Payment ledger; none | `200 {"data":[...]}` | Admin / owner |
-| POST | `/api/loans/<id>/payments` | Manual entry; `{"amount":100,"paid_on":"2026-12-05","reference":"REF-1","notes":"Received payment"}` | `201 {"id":21,"amount":100,...}` | Admin |
+| GET | `/api/members` | Member directory; none | `200 {"data":[{"id":1,...}]}` | Staff |
+| POST | `/api/members` | Register profile and login; member body above | `201 {"id":21,...}` | Admin / Bookkeeper |
+| GET | `/api/members/<id>` | One member; none | `200 {"id":1,...}` | Staff |
+| PUT | `/api/members/<id>` | Replace profile; member body without password | `200 {"id":21,...}` | Admin / Bookkeeper |
+| DELETE | `/api/members/<id>` | Delete a member without capital/application/loan history; none | `204`, or `409` with history | Admin / Bookkeeper |
+| GET | `/api/loans` | Loan resources; none | `200 {"data":[...]}` | Staff / owning member |
+| POST | `/api/loans` | Create loan; loan body above | `201 {"id":21,"balance":12000,...}` | Admin / Loan Officer |
+| GET | `/api/loans/<id>` | Terms, schedule and payments; none | `200 {"id":1,"schedule":[...],...}` | Staff / owning member |
+| PUT | `/api/loans/<id>` | Replace terms before payment/checkout; loan body | `200 {...}` or `409` | Admin / Loan Officer |
+| DELETE | `/api/loans/<id>` | Delete without history; none | `204` or `409` | Admin / Loan Officer |
+| GET | `/api/loans/<id>/payments` | Payment ledger; none | `200 {"data":[...]}` | Staff / owning member |
+| POST | `/api/loans/<id>/payments` | Manual entry; `{"amount":100,"paid_on":"2026-12-05","reference":"REF-1","notes":"Received payment"}` | `201 {"id":21,"amount":100,...}` | Admin / Bookkeeper |
 | POST | `/api/schedule` | Preview; `{"principal":10000,"annual_rate":12,"months":12,"start_date":"2026-12-05"}` | `200 {"monthly_payment":888.49,"schedule":[...],...}` | Public session + CSRF |
-| GET / POST | `/api/members/<id>/shares` | Read capital ledger / post `{entry_type,amount,posted_on,reference,notes}` | `200` ledger / `201`, `409` if overdrawn | Admin posts; owning member reads |
-| GET / POST | `/api/loan-applications` | Own/all requests / loan body above | `200 {data:[...]}` / `201 {id,status:pending}` | Signed in; member-scoped |
-| GET | `/api/loan-applications/<id>` | One request and decision | `200 {...}` | Admin / owner |
-| POST | `/api/loan-applications/<id>/review` | `{decision,decision_note,annual_rate,term_months,start_date}`; approval terms optional | `200 {status,loan_id}`; duplicate review `409` | Admin |
-| GET | `/api/reports/delinquent?as_of=YYYY-MM-DD` | Arrears/aging at historical cutoff; none | `200 {as_of,data,summary}` | Admin |
+| GET / POST | `/api/members/<id>/shares` | Read capital ledger / post `{entry_type,amount,posted_on,reference,notes}` | `200` ledger / `201`, `409` if overdrawn | Admin/Bookkeeper post; staff or owning member read |
+| GET / POST | `/api/loan-applications` | Own/all requests / loan body above | `200 {data:[...]}` / `201 {id,status:pending}` | Staff/owning member read; member or Admin submit |
+| GET | `/api/loan-applications/<id>` | One request and decision | `200 {...}` | Staff / owning member |
+| POST | `/api/loan-applications/<id>/review` | `{decision,decision_note,annual_rate,term_months,start_date}`; approval terms optional | `200 {status,loan_id}`; duplicate review `409` | Admin / Loan Officer |
+| GET | `/api/reports/delinquent?as_of=YYYY-MM-DD` | Arrears/aging at historical cutoff; none | `200 {as_of,data,summary}` | Staff |
 | GET | `/api/holidays/<year>` | Cached PH public holidays; none | `200 {"data":[...],"cache_ttl_hours":24}` | Signed in |
-| GET | `/api/loans/<id>/calendar` | Suggested collection dates; none | `200 {"data":[{"suggested_date":"...",...}]}` | Admin / owner |
-| GET | `/api/pipeline-runs` | Last saved run; none | `200 {"data":{"stages":[...],...}}` | Admin |
-| POST | `/api/pipeline-runs` | Run sample `{}` or uploaded `{"csv":"source_id,..."}` | `201 {"id":21,"summary":{...},...}` | Admin |
-| GET | `/api/pipeline-records` | Stored analytical output; none | `200 {"data":[...]}` | Admin |
-| POST | `/api/loans/<id>/checkout` | Create/reuse test checkout; `{}`; browser amount ignored | `201 {"checkout_url":"https://...","amount":...}` or reused `200` | Admin / owner |
-| POST | `/api/loans/<id>/checkout/refresh` | Independently verify pending status; `{}` | `200 {"status":"COMPLETED",...}` or ACTIVE/EXPIRED/CANCELED/no pending | Admin / owner |
-| GET | `/api/loans/<id>/payment-requests` | Test session history; none | `200 {"data":[...]}` | Admin / owner |
+| GET | `/api/loans/<id>/calendar` | Suggested collection dates; none | `200 {"data":[{"suggested_date":"...",...}]}` | Staff / owning member |
+| GET | `/api/pipeline-runs` | Last saved run; none | `200 {"data":{"stages":[...],...}}` | Staff |
+| POST | `/api/pipeline-runs` | Run sample `{}` or uploaded `{"csv":"source_id,..."}` | `201 {"id":21,"summary":{...},...}` | Staff |
+| GET | `/api/pipeline-records` | Stored analytical output; none | `200 {"data":[...]}` | Staff |
+| POST | `/api/loans/<id>/checkout` | Create/reuse test checkout; `{}`; browser amount ignored | `201 {"checkout_url":"https://...","amount":...}` or reused `200` | Admin / Bookkeeper / owning member |
+| POST | `/api/loans/<id>/checkout/refresh` | Independently verify pending status; `{}` | `200 {"status":"COMPLETED",...}` or ACTIVE/EXPIRED/CANCELED/no pending | Admin / Bookkeeper / owning member |
+| GET | `/api/loans/<id>/payment-requests` | Test session history; none | `200 {"data":[...]}` | Staff / owning member |
 | POST | `/xendit/webhook` | Provider envelope `{"event":"payment_session.completed","data":{"payment_session_id":"ps-..."}}` | `200 {"ok":true,"status":"COMPLETED"}` | Verified provider token |
 
 Status codes: 200 read/update, 201 created, 204 deleted, 400 malformed/invalid/CSRF, 401 missing login or bad webhook token, 403 wrong role/owner, 404 unknown resource, 409 duplicate or protected history, 503 external provider unavailable, 500 unexpected server failure. HTML pages use friendly error pages. Database queries use bound values.
@@ -234,7 +241,7 @@ python -m unittest discover -s tests -v
 python app.py
 ```
 
-On macOS/Linux replace activation with `source .venv/bin/activate`. Windows with execution-policy restrictions can use `.venv\Scripts\python.exe` directly without activation. On this machine, `START.bat` handles environment setup, runs tests and starts the app. Open <http://127.0.0.1:5001>. Manually enter the admin email/password from ignored `instance/admin-credentials.txt` (email on the first line, password on the second), then Sign in to workspace. There are no role-fill buttons or displayed passwords. Admin registers member logins with an initial password. Sign out is explicitly labeled in the navigation. Read [USER_GUIDE.md](USER_GUIDE.md) for the complete flow.
+On macOS/Linux replace activation with `source .venv/bin/activate`. Windows with execution-policy restrictions can use `.venv\Scripts\python.exe` directly without activation. On this machine, `START.bat` handles environment setup, runs tests and starts the app. Open <http://127.0.0.1:5001>. Manually enter the admin email/password from ignored `instance/admin-credentials.txt` (email on the first line, password on the second), then Sign in to workspace. There are no role-fill buttons or displayed passwords. Bookkeeper or Administrator registers member logins with an initial password. Sign out is explicitly labeled in the navigation. Read [USER_GUIDE.md](USER_GUIDE.md) for the complete flow.
 
 Alternatively use `flask --app app run --port 5001` for development, or `python serve.py` for Waitress. Static `python -m http.server` cannot run this application's Python backend, database or API.
 
@@ -287,7 +294,7 @@ erDiagram
   }
 ```
 
-Admin users have no member link. Members have at most one login. Foreign keys, unique references and immediate write transactions protect history and balance checks. Operational money is computed with Decimal and normalized to cents; this bounded academic app persists numeric values as SQLite REAL. Production financial storage should use integer minor units or fixed-scale decimals.
+Staff users have no member link. Members have at most one login. Foreign keys, unique references and immediate write transactions protect history and balance checks. Operational money is computed with Decimal and normalized to cents; this bounded academic app persists numeric values as SQLite REAL. Production financial storage should use integer minor units or fixed-scale decimals.
 
 **Separate local presentation dataset.** The PDF requires 20 users per actual authorization role and 20+ main records; the current hosted samples below meet that quota. A fresh one-admin workspace does **not** meet it. This optional command prepares a separate local database for rehearsal:
 
@@ -298,14 +305,16 @@ python -m scripts.preflight --presentation
 
 | Role / table | Clean start | Separate presentation dataset |
 |---|---:|---:|
-| Admin users | 1 | 20 |
+| Administrator users | 1 | 20 |
+| Bookkeeper users | 0 | 20 |
+| Loan Officer users | 0 | 20 |
 | Member users | 0 | 20 |
-| users | 1 | 40 |
+| users | 1 | 80 |
 | members, share_entries, loan_applications, loans, payments | 0 each | 20 each |
 | payment_requests | 0 | 20 SIMULATED rows; never provider proof |
 | pipeline_records, pipeline_runs | 0 each | 20 each, from actual fixture processing |
 
-**Hosted dataset, verified 6 December 2026:** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. The initial sample load preserved original records and the owner password hash; a private pre-load backup is under ignored `instance/backups/`.
+**Historical hosted dataset, verified 6 December 2026 (before the four-role upgrade):** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. The initial sample load preserved original records and the owner password hash; a private pre-load backup is under ignored `instance/backups/`.
 
 Hosted sample emails: `officer01@coop.example` through `officer20@coop.example`, and `member01@coop.example` through `member20@coop.example`. Current presentation passwords are in private `Downloads/CoopLedger_Sample_Accounts.txt` and ignored `instance/hosted-sample-credentials.txt`; never commit them. The existing owner account is now personalized as Jit Lee S. Romero, separate from the 20 fictional officers. Current login details are in private `Downloads/admin-credentials.txt`. Sample members/officers use realistic fictional full names; display names and requested passwords were updated without changing ledger history. Simple presentation passwords are not built-in source defaults.
 
@@ -336,11 +345,11 @@ python -m scripts.smoke_server
 python -m pytest -q
 ```
 
-The updated runtime passed **83 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
+The updated runtime passed **90 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
 
 The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
 
-Actual output: [test-results.txt](docs/test-results.txt), [test screenshot](loan_app/static/evidence/tests.png), [browser-results.json](docs/browser-results.json). Browser evidence exercises sixteen grouped checks with no JavaScript exceptions or server 5xx responses, at desktop 1440×1000 and phone 390×844, with additional overflow checks at 768, 1024 and 1280 pixels. Table content scrolls within its container; page layout remains within each viewport. Browser automation is functional verification, not a formal accessibility certification.
+Actual output: [test-results.txt](docs/test-results.txt), [test screenshot](loan_app/static/evidence/tests.png), [browser-results.json](docs/browser-results.json). Browser evidence exercises role-separated grouped checks with no JavaScript exceptions or server 5xx responses, at desktop 1440×1000 and phone 390×844, with additional overflow checks at 768, 1024 and 1280 pixels. Table content scrolls within its container; page layout remains within each viewport. Browser automation is functional verification, not a formal accessibility certification.
 
 Optional screenshot regeneration uses Python Playwright and an installed Chrome browser:
 
@@ -375,7 +384,7 @@ The exact short prompt and accepted baseline live in [ai-slop/PROMPT.md](ai-slop
 | Accessibility | Sparse labels and focus support | Labels, focus cues, skip link and live regions |
 | Responsiveness | Fixed desktop width | Responsive phone layout and contained table scrolling |
 | Performance | Static placeholder metrics | Database-backed metrics and cached holiday results |
-| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 83-test suite passes |
+| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 90-test suite passes |
 | Documentation | No operational guide | 17-section README and saved evidence |
 
 Desktop: [before](loan_app/static/evidence/before-desktop.png) / [after](loan_app/static/evidence/after-desktop.png). Phone: [before](loan_app/static/evidence/before-mobile.png) / [after](loan_app/static/evidence/after-mobile.png). Feature: [before](loan_app/static/evidence/feature-before.png) / [after](loan_app/static/evidence/feature-after.png). View the side-by-side [/compare](http://127.0.0.1:5001/compare) page.

@@ -1,6 +1,10 @@
 # Vercel deployment handoff
 
-**Live since 6 December 2026:** [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14 + Flask on Vercel Hobby, with a Turso-engine database on the free Starter plan. Both runtime and database are in Singapore. Paid Turso overages are disabled. Local SQLite remains separate. Bookkeepers and loan officers share the admin workspace; members have their own restricted workspace. Xendit sandbox credentials and real provider transaction proof are still pending.
+**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+
+For step-by-step commands, sample inputs, database choices and deployment settings, see the [complete Taglish local setup, testing and deployment guide](LOCAL_SETUP_AND_DEPLOYMENT.md).
+
+**Live since 6 December 2026:** [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14 + Flask on Vercel Hobby, with a Turso-engine database on the free Starter plan. Both runtime and database are in Singapore. Paid Turso overages are disabled. Local SQLite remains separate. This update separates Bookkeeper and Loan Officer permissions, retains Administrator oversight and restricts members to their own records. Xendit sandbox credentials and real provider transaction proof are still pending.
 
 ## Current account and maintenance details
 
@@ -113,3 +117,16 @@ Capture the following **from your own deployed system** and link the files from 
 - Failure/cancellation/expiry behavior with no additional ledger credit.
 
 Both the separate local presentation dataset and the current hosted samples include 20 `SIMULATED` request fixtures. These are only sample database rows. They were not sent to Xendit and must not be presented as proof of provider confirmation.
+
+## Four-role maintenance release — prepared 9 December 2026
+
+The source upgrade and local tests are prepared; the production migration/deployment is pending explicit maintenance approval. The old online role counts remain 21 admin / 20 member until it completes.
+
+1. Preserve the current hosted schema/data in a private, verified backup. Rehearse the same migration on an isolated database. The schema upgrade uses SQLite's documented create/copy/drop/rename procedure inside one transaction; foreign-key enforcement is disabled only on the maintenance connection and checked before commit. This requires provider compatibility verification before applying it to the actual hosted `users` table.
+2. Set the intended remote connection privately. Run `python -m scripts.seed --upgrade-roles --backup-confirmed` only as intentional maintenance after approval and backup. Existing hosted schemas are not migrated by a Vercel cold start. The explicit script expands the role constraint, retains user IDs/hashes and reclassifies the known 20 fictional officer accounts as `loan_officer`; creates 20 fictional bookkeepers and 20 sample administrators. Owner stays Admin. Existing members, capital, loans, applications, payments and their audit references are preserved.
+3. Confirm role counts: admin 21 (owner + 20 samples), bookkeeper 20, loan_officer 20, member 20. Reconcile all financial rows with the backup and run `PRAGMA foreign_key_check`. Do not rerun financial sample loading to add these staff roles.
+4. Deploy the verified code to the existing Vercel project with its existing private environment variables. Preserve the database token, session key and owner password.
+5. Verify owner + every sample role login/logout, Bookkeeper registration/capital/payment, Member application/own-record restriction, Loan Officer approval/rejection, all staff reports and forbidden API mutations. Verify persistence. Use isolated fixtures for financial write scenarios.
+6. Refresh the private Downloads account list and submission ZIP/PDF after actual hosted verification. Keep the live-upgrade-pending banner until the release has succeeded. Genuine member review and actual Xendit sandbox payment proof remain separate requirements.
+
+Local sample data requires 80 users (20 per role); the existing hosted owner makes the hosted total 81. Normal fresh local work remains empty except for one Administrator; explicit sample scripts are the only sample-loading path.

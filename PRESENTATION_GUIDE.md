@@ -1,5 +1,7 @@
 # Coop Ledger: Taglish System Flow at Defense Guide
 
+**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+
 **ELEC4 CS-21 — Cooperatives Loan Amortization and Member Ledger**
 
 Readiness check: **6 December 2026**
@@ -24,7 +26,7 @@ Practice guide ito, hindi advance copy ng actual questions. Ayon sa course PDF, 
 | Vercel HTTPS deployment | Verified | I-check ulit bago presentation |
 | Persistent cloud database | Turso; survived redeployment | Ingatan ang settings; huwag i-reset |
 | Admin/member accounts at permissions | Original admin, sample officer/member login, role isolation at logout verified online | Private sample account file ihanda para sa panel |
-| Tests | 83 tests pass; Python 3.11/3.14 CI checks passed | Run unittest live sa presentation PC |
+| Tests | 90 tests pass; Python 3.11/3.14 CI checks passed | Run unittest live sa presentation PC |
 | Holiday API | Latest live check returned 18 PH holidays for 2026 | Ipakita ang actual source/fallback label |
 | Pipeline, REST API, architecture, before/after | Implemented with diagrams/evidence | Show pages, endpoints at run logs |
 | README | 17 required sections present | Final contributor ownership/details |
@@ -41,7 +43,7 @@ Status sources: actual code, [deployment evidence](docs/deployment-results.json)
 
 ## 2. One-minute explanation
 
-> “Sir, ang system namin ay Coop Ledger. Para ito sa small cooperatives na mano-mano pa ang loan computation at balance tracking. Admin ang nagre-register ng members at nagre-record ng share capital. Member ang nagsu-submit ng loan application. Kapag manually approved ng admin, kino-compute ng system ang amortization schedule. Kapag may natanggap na bayad, admin ang nagpo-post sa ledger at nag-a-update ang balance. May overdue report din. Python at Flask ang backend, SQLite locally, at persistent Turso database online sa Vercel.”
+> “Sir, ang system namin ay Coop Ledger. Para ito sa small cooperatives na mano-mano pa ang loan computation at balance tracking. Bookkeeper ang nagre-register ng members at nagre-record ng share capital. Member ang nagsu-submit ng loan application. Kapag manually approved ng Loan Officer, kino-compute ng system ang amortization schedule. Kapag may natanggap na bayad, Bookkeeper ang nagpo-post sa ledger at nag-a-update ang balance. May overdue report din. Python at Flask ang backend, SQLite locally, at persistent Turso database online sa Vercel.”
 
 **Memory line:** Register → Apply → Review → Schedule → Payment → Balance → Report.
 
@@ -58,20 +60,20 @@ Status sources: actual code, [deployment evidence](docs/deployment-results.json)
 
 ## 3. Roles at permissions
 
-| Gawain | Admin | Member |
-|---|---|---|
-| Register/edit member at initial password | Oo | Hindi |
-| View member/loan records | All permitted records | Sariling records lang |
-| Post share contribution/withdrawal | Oo | View own capital lang |
-| Submit application | Puwede for active member | Sariling account lang |
-| Approve/reject | Oo | Hindi |
-| View schedule/payment ledger | Lahat ng permitted accounts | Sariling loan lang |
-| Post manual payment | Oo | Hindi |
-| Delinquent report/CSV at data pipeline | Oo | Hindi |
+| Gawain | Administrator | Bookkeeper | Loan Officer | Member |
+|---|---|---|---|---|
+| Staff logins | Create/view | No | No | No |
+| Member records | Manage | Manage | Read | Own profile through own accounts |
+| Share capital | Post/read | Post/read | Read | Read own |
+| Submit application | On behalf of member | No | No | Own |
+| Approve/reject and unpaid terms | Yes | No | Yes | No |
+| Manual payments | Post/read | Post/read | Read | Read own |
+| Reports and pipeline | Yes | Yes | Yes | No |
 
-**Dalawang actual authorization roles:** `admin` at `member`. Bookkeeper at loan officer share the admin workspace. Huwag mag-claim ng separate permissions para sa kanila kung wala sa code.
 
-Admin ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system, explicitly loaded na ang required samples: 21 admins kasama ang original owner at 20 members. Walang automatic login, approval o sample loading on startup.
+**Four authorization roles:** `admin`, `bookkeeper`, `loan_officer`, `member`. Bookkeeper handles members/capital/payments; Loan Officer handles review and loan terms; Member handles own application/records; Administrator handles staff accounts and oversight. The three intended operational users are now separate in code. The additional Administrator role is also included in the 20-per-role quota.
+
+Bookkeeper or Administrator ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system, explicitly loaded na ang required samples: 21 admins kasama ang original owner at 20 members. Walang automatic login, approval o sample loading on startup.
 
 Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records at 20 actual pipeline runs**. Account list/passwords: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Personal admin: Jit Lee S. Romero, separate from the 20 fictional officers. Updated na ang requested passwords; current personal login is in private `Downloads/admin-credentials.txt`. Natural pero fictional full names ang sample members/officers. Ang tatlong team names ay developer credits; fictional ang financial sample records. SIMULATED requests are not actual provider transactions.
 
@@ -79,21 +81,21 @@ Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 
 
 ```mermaid
 flowchart TD
-    A[Admin logs in] --> B[Register member and initial password]
+    A[Bookkeeper logs in] --> B[Register member and initial password]
     B --> C[Record share capital if applicable]
     C --> D[Member logs in and submits application]
     D --> E[Pending request; no loan yet]
-    E --> F[Admin reviews final terms]
+    E --> F[Loan Officer reviews final terms]
     F -->|Reject with reason| G[Rejected; no loan created]
     F -->|Approve| H[Create one linked loan]
     H --> I[Compute amortization schedule]
-    I --> J[Admin posts received payment]
+    I --> J[Bookkeeper posts received payment]
     J --> K[Update ledger and balance]
     K --> L[Member view and delinquency report]
     L --> M[Sign out]
 ```
 
-**Text flow:** Admin login → register member → optional capital entry → member login/apply → Pending → admin review → approved loan/schedule → received payment posted → balance/report → logout. Rejected requests create no loan; member can submit a new request. Share capital stays separate.
+**Text flow:** Bookkeeper login → register member → optional capital entry → member login/apply → Pending → Loan Officer review → approved loan/schedule → Bookkeeper posts payment → balance/report → logout. Rejected requests create no loan; member can submit a new request. Share capital stays separate.
 
 ### Step 1 — Open at admin login
 
@@ -103,13 +105,13 @@ flowchart TD
 
 Local alternative: START.bat → <http://127.0.0.1:5001>. Local SQLite at cloud Turso records are separate. Fresh ZIP installs generate a different local password; hindi nito pinapalitan ang cloud account.
 
-### Step 2 — Admin registers member
+### Step 2 — Bookkeeper registers member
 
 **Members → Register member**. Required: unique member number, full name, valid-format email at initial password. Password: **10–128 characters**. Optional phone/address; kapag may phone, **exactly 11 digits**, no letters/symbols.
 
 Submit → saved member plus linked login. Ibigay privately sa member ang email/password. Duplicate email/member number is rejected. May **Edit**; Delete is permitted only kung walang capital/application/loan history.
 
-### Step 3 — Admin posts share capital kung may hulog
+### Step 3 — Bookkeeper posts share capital kung may hulog
 
 Member → **Share capital** → contribution/withdrawal → amount/date, optional reference/notes → submit. Example: ₱1,000 contribution − ₱200 withdrawal = ₱800 capital balance.
 
@@ -117,11 +119,11 @@ Bawal mag-negative ang dated capital balance. Capital is not a loan payment. Wal
 
 ### Step 4 — Member applies
 
-Admin **Sign out**, then member login. **My applications → Apply for a loan**. Enter principal, annual rate, months, start date at purpose.
+Bookkeeper **Sign out**, then member login. **My applications → Apply for a loan**. Enter principal, annual rate, months, start date at purpose.
 
 **Calculate estimate** is preview only. **Submit application** saves **Pending**, with no loan account yet. Member can apply only for their own record. Current active-loan start date cannot be future-dated.
 
-### Step 5 — Admin reviews
+### Step 5 — Loan Officer reviews
 
 Member Sign out → admin login → **Loan applications** → Pending card. Review principal/purpose and final rate, term at start date.
 
@@ -137,7 +139,7 @@ Each schedule row has due date, payment, principal portion, interest portion at 
 
 **Check holidays** suggests collection dates around weekends/holidays; hindi nito binabago ang contractual dates o interest.
 
-### Step 7 — Admin posts received payment
+### Step 7 — Bookkeeper posts received payment
 
 Correct loan → **Record a payment** → actual received amount/date, optional reference/notes → **Post ledger payment**. Expected: new payment row; updated paid total, next unpaid amount at balance.
 
@@ -147,7 +149,7 @@ Unique reference prevents reuse of that reference. Hindi nito kayang hulaan na d
 
 ### Step 8 — Balances at report
 
-Member: **My loans / My share capital**, own records only. Admin: **Reports & ledger → Delinquent loans → As-of date**. Show arrears, oldest unpaid due, days past due, aging, at CSV.
+Member: **My loans / My share capital**, own records only. Staff: **Reports & ledger → Delinquent loans → As-of date**. Show arrears, oldest unpaid due, days past due, aging, at CSV.
 
 Unpaid installments due strictly before cutoff are overdue. Due-today is not overdue yet. Historical report counts payments through cutoff only, oldest installment first. Aging: Current, 1–30, 31–60, 61–90, 91+ days.
 
@@ -217,11 +219,11 @@ Illustration: start 1 January; first due 1 February; installment ₱1,000. As of
 
 | Manual user action | Automatic system work afterward |
 |---|---|
-| Admin registers member | Validate/save member plus login |
+| Bookkeeper registers member | Validate/save member plus login |
 | Member calculates estimate | Compute only; no loan |
 | Member submits | Save Pending request |
-| Admin approves | Validate/save decision and linked loan |
-| Admin posts received payment | Save ledger row; recompute balances |
+| Loan Officer approves | Validate/save decision and linked loan |
+| Bookkeeper posts received payment | Save ledger row; recompute balances |
 | Admin selects cutoff | Compute matching overdue report |
 | User clicks Sign out | Clear authenticated session |
 
@@ -283,7 +285,7 @@ Schedules are computed from loan terms, not separately persisted as one row per 
 | Store | Save/upsert staging results | `pipeline_records` |
 | Serve | Aggregate totals, prepare display/API summary | Summary; orchestrator saves `pipeline_runs` logs |
 
-Admin: **Project tools → Data pipeline**. The supplied CSV is expected to produce **20 unique valid records, 1 duplicate removed, 2 invalid rows**. These input expectations are not current member/loan counts. Show each stage's status, input/output counts, errors and duration.
+Staff: **Project tools → Data pipeline**. The supplied CSV is expected to produce **20 unique valid records, 1 duplicate removed, 2 invalid rows**. These input expectations are not current member/loan counts. Show each stage's status, input/output counts, errors and duration.
 
 CSV import does not create operational loans or bypass approval. CSV has no date column; negative principal is caught in Validate. Loan/payment dates are checked separately in domain/calculation rules.
 
@@ -316,19 +318,19 @@ Recursion: empty range returns 0; single item returns itself; otherwise split at
 
 | API request | Purpose | Permission |
 |---|---|---|
-| `GET /api/dashboard` | Totals | Signed in; member-scoped |
-| `GET /api/members` | List members | Admin |
-| `POST /api/members` | Register member/login | Admin |
-| `PUT /api/members/<id>` | Edit profile | Admin |
-| `DELETE /api/members/<id>` | Delete history-free member | Admin; history rules |
-| `GET /api/members/<id>/shares` | Capital ledger | Admin or owner |
-| `POST /api/loan-applications` | Pending request | Signed in; own scope |
-| `POST /api/loan-applications/<id>/review` | Approve/reject | Admin |
-| `GET /api/loans/<id>` | Loan/schedule/payments | Admin or owner |
-| `POST /api/loans/<id>/payments` | Received payment | Admin |
-| `GET /api/reports/delinquent` | Overdue report | Admin |
-| `GET /api/holidays/2026` | Calendar with source label | Signed in |
-| `GET /api/pipeline-runs` | Processing history | Admin |
+| `GET /api/dashboard` | Totals | Staff / owning member |
+| `GET /api/members` | List members | Staff |
+| `POST /api/members` | Register member/login | Admin / Bookkeeper |
+| `PUT /api/members/<id>` | Edit profile | Admin / Bookkeeper |
+| `DELETE /api/members/<id>` | Delete history-free member | Admin / Bookkeeper |
+| `GET /api/members/<id>/shares` | Capital ledger | Staff read; Admin/Bookkeeper write |
+| `POST /api/loan-applications` | Pending request | Member / Admin assisted submission |
+| `POST /api/loan-applications/<id>/review` | Approve/reject | Admin / Loan Officer |
+| `GET /api/loans/<id>` | Loan/schedule/payments | Staff / owning member |
+| `POST /api/loans/<id>/payments` | Received payment | Admin / Bookkeeper |
+| `GET /api/reports/delinquent` | Overdue report | Staff |
+| `GET /api/holidays/2026` | Calendar with source label | Staff / owning member |
+| `GET /api/pipeline-runs` | Processing history | Staff |
 
 Replace `<id>` with an existing permitted ID. State-changing requests need the session's CSRF token; page forms/JavaScript supply it. Safe GET endpoints can be shown in the signed-in browser. Full table: [README section 8](README.md#8-restful-api).
 
@@ -417,7 +419,7 @@ Manual loan computations at scattered balances cause errors/disputes. Centralize
 
 **Q2. Sino ang users? May separate bookkeeper at loan-officer role?**
 
-Intended users are bookkeeper, loan officer at members. Actual code roles are admin/member; bookkeeper and loan officer share admin permissions. Hindi kami nag-claim ng separate permissions na wala sa code.
+Intended operational users are Bookkeeper, Loan Officer and Member, with separate server-enforced permissions. Administrator is an additional owner/staff-management role. Show the role-specific pages and forbidden API checks; do not claim the live upgrade is complete until deployment verification passes.
 
 **Q3. Bakit hindi calculator/Excel lang?**
 
@@ -425,11 +427,11 @@ Beyond computation, may linked applications, approvals, access restrictions, dat
 
 **Q4. I-walk through ang system in 30 seconds.**
 
-Admin registers → member applies → admin reviews → approved loan gets schedule → admin posts received payment → balance/report update. Capital has a separate ledger; rejection creates no loan.
+Bookkeeper registers → member applies → Loan Officer reviews → approved loan gets schedule → Bookkeeper posts received payment → balance/report update. Capital has a separate ledger; rejection creates no loan.
 
 **Q5. Sino ang gumagawa ng account?**
 
-Admin, kasama ang initial password. Walang public self-registration. Saved member record and linked login allow the new member to sign in immediately.
+Bookkeeper or Administrator, kasama ang initial password. Walang public self-registration. Saved member record and linked login allow the new member to sign in immediately.
 
 **Q6. Bakit blanko? May error ba?**
 
@@ -437,7 +439,7 @@ Fresh local setup starts empty by design. Current live system already has 20 sam
 
 **Q7. Bakit Pending? Automatic bang naa-approve?**
 
-Pending is a request, no loan yet. Admin must review final terms and click Approve loan or Reject application. Automated ang validation/computation after the decision, hindi ang approval decision.
+Pending is a request, no loan yet. Loan Officer must review final terms and click Approve loan or Reject application. Automated ang validation/computation after the decision, hindi ang approval decision.
 
 **Q8. Share capital ba ang pambayad sa loan?**
 
@@ -639,7 +641,7 @@ Virtual environment isolates dependencies. pip list is a readable package list; 
 
 **Q55. Ano ang tests at limitations ng proof?**
 
-83 unit tests cover formulas, boundaries, stages, roles, ledger rules, safe sample loading and mocked services; CI passed Python 3.11/3.14. Browser/cloud checks verify additional behavior. No suite proves zero bugs or real-banking/legal readiness.
+90 unit tests cover formulas, boundaries, stages, roles, ledger rules, safe sample loading and mocked services; CI passed Python 3.11/3.14. Browser/cloud checks verify additional behavior. No suite proves zero bugs or real-banking/legal readiness.
 
 **Q56. Satisfied na ba lahat ng school requirements?**
 
@@ -647,7 +649,7 @@ Core features, deployment and hosted sample quotas are verified. Pending ang act
 
 **Q57. Bakit 20 admins kung one admin ang normal setup?**
 
-PDF requires at least 20 users per actual role for presentation. Actual roles are admin/member. Live now has 20 sample admins plus the original owner (21 admins total), and 20 members. Presentation accounts satisfy the quota; daily operations do not require that many admins. Samples were explicitly loaded once, with backup and original account preservation; they are never auto-loaded on startup.
+PDF requires at least 20 users per actual role for presentation. Actual roles are Administrator, Bookkeeper, Loan Officer and Member. Local presentation has 20 in each (80 total); the planned hosted upgrade has 21 admins including the owner, 20 bookkeepers, 20 loan officers and 20 members (81 total). Current live role migration remains pending. The prepared local four-role dataset satisfies the quota; hosted verification is pending; daily operations do not require that many admins. Samples were explicitly loaded once, with backup and original account preservation; they are never auto-loaded on startup.
 
 **Q58. Gumamit ba ng AI? Ano ang actual contribution ninyo?**
 
@@ -699,3 +701,18 @@ Academic fixed-contract model with no fees/rebate/restructuring, full reversal/a
 **Practice method:** member A asks, member B answers in 20–40 seconds, then opens the actual function/screen. Rotate until everyone can explain the whole system. Kapag hindi alam, sabihin nang maikli; huwag gumawa ng invented behavior.
 
 **Honest readiness statement:** “Working at deployed na ang core system, with verified hosted samples, recorded tests and cloud checks. Complete school readiness depends on finishing sandbox-payment, authentic contribution and presentation requirements.”
+
+## Updated role matrix and rehearsal order
+
+| Action | Administrator | Bookkeeper | Loan Officer | Member |
+|---|---|---|---|---|
+| Create staff accounts | Yes | No | No | No |
+| Register/edit member | Yes | Yes | No | No |
+| Post share capital / payment | Yes | Yes | No | No |
+| Submit own application | Assisted on behalf of a member | No | No | Yes |
+| Review applications / unpaid loan terms | Yes | No | Yes | No |
+| Read portfolio / reports | All | All | All | Own records only; no staff report |
+
+Rehearse using four separate logins: Administrator creates staff → Bookkeeper registers member and capital → Member submits Pending → Loan Officer approves → Bookkeeper posts payment → Member verifies own balance → staff checks delinquency/CSV → sign out. Tests exercise forbidden operations directly, so hiding a button is not the security boundary.
+
+The previous live evidence predates this change. The local release is tested, but the live role migration and provider compatibility rehearsal still require owner-approved maintenance. A role label or 20 sample records alone does not demonstrate working permission separation.
