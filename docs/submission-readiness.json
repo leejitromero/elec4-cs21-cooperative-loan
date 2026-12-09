@@ -33,5 +33,7 @@
     "Independent teammate review of PR #2 before merge",
     "Instructor class-sheet link and shared oral rehearsal"
   ],
-  "scope": "Observed GitHub history and Vercel environment names; no secrets exported and no payment made."
+  "scope": "Observed GitHub history and Vercel environment names; no secrets exported and no payment made.",
+  "fresh_clone_rehearsal": "PASS",
+  "clone_proof": "docs/clean-clone-results.json"
 }

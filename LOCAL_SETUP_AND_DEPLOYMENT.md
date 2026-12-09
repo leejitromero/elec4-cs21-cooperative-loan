@@ -604,6 +604,12 @@ A failed attempt can leave its session ACTIVE for another attempt; do not invent
 
 These checks cover local behavior and public hosted reachability. They do not establish a new authenticated live financial audit, a new cloud backup, a completed payment at Xendit, or genuine teammate contribution history. Current role evidence is in `docs/hosted-role-results.json`, `docs/role-preservation-results.json` and `docs/role-release-results.json`; earlier hosted-workflow evidence is retained in `docs/deployment-results.json`.
 
+### Fresh GitHub clone rehearsal completed
+
+On 9 December 2026, a new temporary folder was cloned from GitHub's `fix/separate-cooperative-roles` branch, with a brand-new Python 3.14 virtual environment and pinned dependencies installed from scratch. All 90 unittest tests and 90 pytest tests (77 subtests) passed. Dependency consistency, asset build, baseline comparison, CSV pipeline, clean preflight, 80-account presentation preparation/counts and the real Waitress localhost smoke check passed. All database writes were confined to the temporary clone; Turso and Xendit variables were explicitly blank.
+
+Actual commands, exit codes, durations and tested source revision: [clean-clone-results.json](docs/clean-clone-results.json). This verifies the automated local setup from GitHub. The group still needs to practice the oral demonstration and complete the actual sandbox payment.
+
 ### Items that still need actual account/user action for submission
 
 - Complete a real Xendit **sandbox** transaction and capture provider-to-ledger proof.
@@ -681,7 +687,9 @@ $env:TURSO_AUTH_TOKEN=''
 $env:XENDIT_SECRET_KEY=''
 $env:XENDIT_CALLBACK_TOKEN=''
 $env:DATABASE_PATH=''
-$env:ADMIN_EMAIL=''
+$env:ADMIN_EMAIL='admin@coop.local'
+$env:PORT='5001'
+$env:FLASK_DEBUG='0'
 $env:ADMIN_PASSWORD=''
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m pytest -q

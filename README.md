@@ -360,6 +360,8 @@ python -m scripts.browser_check
 
 The browser checker starts with one admin and zero preloaded records, exercises manual login and the complete member/application/approval/payment flow, then removes its temporary database. Inspect the screenshots yourself before presentation.
 
+Fresh GitHub clone verification also passed in a new temporary Python environment: 90 unittest and 90 pytest tests, dependency check, build, comparison, pipeline, both preflights and actual Waitress localhost smoke. See [clean-clone-results.json](docs/clean-clone-results.json) for the tested revision and scope.
+
 ## 14. Deployment
 
 **Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14, Flask and Turso in Singapore. The [health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. Hosted presentation records were explicitly added after initial clean setup. The owner account was personalized and its password updated at the user's request; passwords remain outside Git and ZIP. Fresh ZIP installations generate a separate local password. Visible app branding is Coop Ledger, with the three supplied team names in the footer; course labels remain in submission documentation.
