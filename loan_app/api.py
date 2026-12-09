@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 
 from config import BASE_DIR
 from pipeline.run import execute_pipeline
-from .auth import signed, admin_only, owns
+from .auth import signed, admin_only, owns, can, permission_required
 from .calculations import Loan, ValidationError, money, add_months
 from .db import connect
 from .domain import (account, portfolio, member_fields, loan_fields, record_payment, ConflictError, uncollected_schedule,
@@ -70,8 +70,10 @@ def dashboard():
 
 
 @api.route('/api/members', methods=['GET', 'POST'])
-@admin_only
+@permission_required('view_members')
 def members():
+    if request.method == 'POST' and not can('manage_members'):
+        abort(403, 'Only the bookkeeper or administrator may register members.')
     with connect() as db:
         if request.method == 'GET':
             return jsonify(data=[dict(r) for r in db.execute('SELECT * FROM members ORDER BY id DESC')])
@@ -85,9 +87,28 @@ def members():
         return jsonify(id=member_id, **fields), 201
 
 
-@api.route('/api/members/<int:member_id>', methods=['GET', 'PUT', 'DELETE'])
+@api.route('/api/staff', methods=['GET', 'POST'])
 @admin_only
+def staff():
+    with connect() as db:
+        if request.method == 'GET':
+            return jsonify(data=[dict(row) for row in db.execute(
+                "SELECT id,name,email,role FROM users WHERE role!='member' ORDER BY role,name")])
+        data = body()
+        role = data.get('role')
+        if role not in ('admin', 'bookkeeper', 'loan_officer'):
+            raise ValidationError('Choose Administrator, Bookkeeper or Loan Officer.')
+        fields = member_fields(dict(data, member_no='STAFF', phone='', address=''), require_password=True)
+        cursor = db.execute('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)',
+                            (fields['name'], fields['email'], generate_password_hash(fields['password']), role))
+        return jsonify(id=cursor.lastrowid, name=fields['name'], email=fields['email'], role=role), 201
+
+
+@api.route('/api/members/<int:member_id>', methods=['GET', 'PUT', 'DELETE'])
+@permission_required('view_members')
 def member(member_id):
+    if request.method != 'GET' and not can('manage_members'):
+        abort(403, 'Only the bookkeeper or administrator may change member records.')
     with connect() as db:
         if request.method != 'GET':
             db.execute('BEGIN IMMEDIATE')
@@ -112,8 +133,8 @@ def member(member_id):
 @api.route('/api/loans', methods=['GET', 'POST'])
 @signed
 def loans():
-    if request.method == 'POST' and g.user['role'] != 'admin':
-        abort(403, 'Only officers can create loan accounts.')
+    if request.method == 'POST' and not can('review_loans'):
+        abort(403, 'Only the loan officer or administrator may create loan accounts.')
     with connect() as db:
         if request.method == 'GET':
             rows = portfolio(db, g.user['member_id'] if g.user['role'] == 'member' else None)
@@ -128,8 +149,8 @@ def loans():
 @signed
 def shares(member_id):
     owns({'member_id': member_id})
-    if request.method == 'POST' and g.user['role'] != 'admin':
-        abort(403, 'Only a cooperative officer/bookkeeper may post share capital.')
+    if request.method == 'POST' and not can('post_capital'):
+        abort(403, 'Only the bookkeeper or administrator may post share capital.')
     with connect() as db:
         if request.method == 'POST':
             db.execute('BEGIN IMMEDIATE')
@@ -144,6 +165,8 @@ def shares(member_id):
 @api.route('/api/loan-applications', methods=['GET', 'POST'])
 @signed
 def loan_applications():
+    if request.method == 'POST' and not can('submit_application'):
+        abort(403, 'Members submit their own applications for loan-officer review.')
     with connect() as db:
         if request.method == 'GET':
             return jsonify(data=application_list(db, g.user['member_id'] if g.user['role'] == 'member' else None))
@@ -169,7 +192,7 @@ def loan_application(application_id):
 
 
 @api.post('/api/loan-applications/<int:application_id>/review')
-@admin_only
+@permission_required('review_loans')
 def review_loan_application(application_id):
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
@@ -179,7 +202,7 @@ def review_loan_application(application_id):
 
 
 @api.get('/api/reports/delinquent')
-@admin_only
+@permission_required('view_reports')
 def delinquent_loans():
     with connect() as db:
         result = delinquent_report(db, report_date(request.args.get('as_of')))
@@ -195,8 +218,8 @@ def loan(loan_id):
         existing = find_loan(db, loan_id)
         if request.method == 'GET':
             return jsonify(existing)
-        if g.user['role'] != 'admin':
-            abort(403, 'Only officers can change loan accounts.')
+        if not can('review_loans'):
+            abort(403, 'Only the loan officer or administrator may change loan accounts.')
         if existing['payments'] or db.execute('SELECT 1 FROM payment_requests WHERE loan_id=?', (loan_id,)).fetchone():
             raise ConflictError('A loan with payment or checkout history cannot be edited or deleted.')
         if request.method == 'DELETE':
@@ -219,8 +242,8 @@ def payments(loan_id):
         existing = find_loan(db, loan_id)
         if request.method == 'GET':
             return jsonify(data=existing['payments'])
-        if g.user['role'] != 'admin':
-            abort(403, 'Only officers may post manual ledger entries.')
+        if not can('post_payments'):
+            abort(403, 'Only the bookkeeper or administrator may post manual ledger entries.')
         return jsonify(record_payment(db, loan_id, body())), 201
 
 
@@ -256,7 +279,7 @@ def calendar(loan_id):
 
 
 @api.route('/api/pipeline-runs', methods=['GET', 'POST'])
-@admin_only
+@permission_required('run_pipeline')
 def pipeline_runs():
     if request.method == 'GET':
         with connect() as db:
@@ -269,7 +292,7 @@ def pipeline_runs():
 
 
 @api.get('/api/pipeline-records')
-@admin_only
+@permission_required('run_pipeline')
 def pipeline_records():
     with connect() as db:
         rows = [dict(r) for r in db.execute('SELECT * FROM pipeline_records ORDER BY source_id')]
@@ -277,7 +300,7 @@ def pipeline_records():
 
 
 @api.post('/api/loans/<int:loan_id>/checkout')
-@signed
+@permission_required('checkout')
 def checkout(loan_id):
     body()  # JSON object required; amount is always recomputed from the stored ledger.
     with connect() as db:
@@ -311,7 +334,7 @@ def payment_requests(loan_id):
 
 
 @api.post('/api/loans/<int:loan_id>/checkout/refresh')
-@signed
+@permission_required('checkout')
 def refresh_checkout(loan_id):
     body()
     with connect() as db:
@@ -336,13 +359,20 @@ def webhook():
     data = event.get('data')
     if not isinstance(data, dict):
         raise ValidationError('Webhook requires a data object.')
-    provider_id = data.get('payment_session_id')
+    # The dashboard's legacy test payload uses id; current API events use payment_session_id.
+    provider_id = data.get('payment_session_id') or data.get('id')
+    if (data.get('payment_session_id') is not None and data.get('id') is not None
+            and data['payment_session_id'] != data['id']):
+        raise ValidationError('Webhook session identifiers do not match.')
     if not PaymentService.valid_session_id(provider_id):
-        raise ValidationError('Webhook requires payment_session_id.')
+        raise ValidationError('Webhook requires a valid payment session identifier.')
     with connect() as db:
         pending = db.execute('SELECT * FROM payment_requests WHERE provider_id=?', (provider_id,)).fetchone()
     if pending is None:
-        abort(404, 'Unknown test payment session.')
+        # Dashboard delivery probes and other integrations have no local checkout.
+        # Acknowledge receipt only: never create requests or credit an unknown session.
+        current_app.logger.info('Ignored Xendit notification for an unregistered test session.')
+        return jsonify(ok=True, ignored=True, reason='unregistered_session')
     if event.get('event') not in {'payment_session.completed', 'payment_session.expired', 'payment_session.canceled'}:
         return jsonify(ok=True, ignored=True)
     status = PaymentService().verify_session(provider_id, pending['reference'], money(pending['amount']))

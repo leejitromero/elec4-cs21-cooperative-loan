@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-09",
+  "source": "Fresh clone from public GitHub branch",
+  "branch": "fix/separate-cooperative-roles",
+  "commit": "ec5fd33852e0d3ed7afcbe1034257d80a7ba0604",
+  "python": "3.14.7",
+  "new_venv_and_dependency_install": true,
+  "database": "Isolated local SQLite only; remote credentials explicitly blank",
+  "checks": [
+    {
+      "check": "fresh GitHub clone",
+      "exit_code": 0,
+      "seconds": 5.68
+    },
+    {
+      "check": "clone revision",
+      "exit_code": 0,
+      "seconds": 0.05
+    },
+    {
+      "check": "new virtual environment",
+      "exit_code": 0,
+      "seconds": 6.53
+    },
+    {
+      "check": "install pinned dependencies",
+      "exit_code": 0,
+      "seconds": 18.71
+    },
+    {
+      "check": "dependency consistency",
+      "exit_code": 0,
+      "seconds": 0.57,
+      "output_tail": "No broken requirements found.\n"
+    },
+    {
+      "check": "unittest",
+      "exit_code": 0,
+      "seconds": 40.57,
+      "output_tail": "the_schema_upgrade) ... ok\ntest_old_schema_preserves_user_hash_and_audit_foreign_keys (test_roles.RoleMigrationTests.test_old_schema_preserves_user_hash_and_audit_foreign_keys) ... ok\ntest_admin_creates_staff_and_password_is_never_returned (test_roles.RoleTests.test_admin_creates_staff_and_password_is_never_returned) ... ok\ntest_bookkeeper_member_officer_payment_flow (test_roles.RoleTests.test_bookkeeper_member_officer_payment_flow) ... ok\ntest_forbidden_mutations_do_not_change_ledger (test_roles.RoleTests.test_forbidden_mutations_do_not_change_ledger) ... ok\ntest_page_permissions_and_role_labels (test_roles.RoleTests.test_page_permissions_and_role_labels) ... ok\ntest_checkout_database_amount_and_reuse (test_services.IntegrationTests.test_checkout_database_amount_and_reuse) ... ok\ntest_checkout_failure_no_ledger_write (test_services.IntegrationTests.test_checkout_failure_no_ledger_write) ... ok\ntest_expired_canceled_unconfirmed_and_mismatch (test_services.IntegrationTests.test_expired_canceled_unconfirmed_and_mismatch) ... ok\ntest_holidays_success_cache_and_adjustment (test_services.IntegrationTests.test_holidays_success_cache_and_adjustment) ... ok\ntest_holidays_timeout_rate_limit_and_bad_payload (test_services.IntegrationTests.test_holidays_timeout_rate_limit_and_bad_payload) ... ok\ntest_payment_configuration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok\ntest_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok\ntest_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 90 tests in 39.381s\n\nOK\n"
+    },
+    {
+      "check": "pytest",
+      "exit_code": 0,
+      "seconds": 36.41,
+      "output_tail": "............................... [ 34%]\n...........................................................                                                  [100%]\n90 passed, 77 subtests passed in 35.66s\n"
+    },
+    {
+      "check": "asset build",
+      "exit_code": 0,
+      "seconds": 0.15
+    },
+    {
+      "check": "baseline comparison",
+      "exit_code": 0,
+      "seconds": 0.37
+    },
+    {
+      "check": "CSV pipeline",
+      "exit_code": 0,
+      "seconds": 0.58
+    },
+    {
+      "check": "normal preflight",
+      "exit_code": 0,
+      "seconds": 0.72,
+      "output_tail": " matches the lock.\nPASS: Dependency requests \u2014 Installed version matches the lock.\nPASS: Dependency urllib3 \u2014 Installed version matches the lock.\nPASS: Dependency tzdata \u2014 Installed version matches the lock.\nPASS: Dependency waitress \u2014 Installed version matches the lock.\nPASS: Dependency Werkzeug \u2014 Installed version matches the lock.\nPASS: Dependency turso-serverless \u2014 Installed version matches the lock.\nPASS: File docs/architecture.html \u2014 Required handoff artifact.\nPASS: File docs/pipeline.md \u2014 Required handoff artifact.\nPASS: File README.md \u2014 Required handoff artifact.\nPASS: File .env.example \u2014 Required handoff artifact.\nPASS: File vercel.json \u2014 Required handoff artifact.\nPASS: File loan_app/static/evidence/after-desktop.png \u2014 Required handoff artifact.\nPASS: File loan_app/static/evidence/after-mobile.png \u2014 Required handoff artifact.\nPASS: File loan_app/static/evidence/feature-before.png \u2014 Required handoff artifact.\nPASS: File loan_app/static/evidence/feature-after.png \u2014 Required handoff artifact.\nPASS: File data/raw/loans.csv \u2014 Required handoff artifact.\nPASS: File docs/test-results.txt \u2014 Required handoff artifact.\nPASS: File docs/browser-results.json \u2014 Required handoff artifact.\nPASS: Database integrity \u2014 SQLite quick_check.\nPASS: Foreign keys \u2014 No orphaned records.\nPASS: Administrator account \u2014 At least one administrator can manage the workspace.\nPASS: Ledger reconciliation \u2014 Contract totals reconcile with recorded payments and balance.\nPASS: Health endpoint \u2014 Database-backed health check.\nPASS: Login page \u2014 Templates and routes render.\nPASS: Anonymous API restriction \u2014 Private loan data requires authentication.\nOverall clean workspace: PASS\nA clean workspace does not meet the PDF sample-count requirement. Use --presentation to check the separate prepared dataset.\n"
+    },
+    {
+      "check": "prepare local presentation",
+      "exit_code": 0,
+      "seconds": 2.33
+    },
+    {
+      "check": "presentation preflight",
+      "exit_code": 0,
+      "seconds": 0.64,
+      "output_tail": "idence/feature-before.png \u2014 Required handoff artifact.\nPASS: File loan_app/static/evidence/feature-after.png \u2014 Required handoff artifact.\nPASS: File data/raw/loans.csv \u2014 Required handoff artifact.\nPASS: File docs/test-results.txt \u2014 Required handoff artifact.\nPASS: File docs/browser-results.json \u2014 Required handoff artifact.\nPASS: Database integrity \u2014 SQLite quick_check.\nPASS: Foreign keys \u2014 No orphaned records.\nPASS: Administrator account \u2014 At least one administrator can manage the workspace.\nPASS: admin sample accounts \u2014 20 accounts; minimum 20 for the school presentation.\nPASS: bookkeeper sample accounts \u2014 20 accounts; minimum 20 for the school presentation.\nPASS: loan_officer sample accounts \u2014 20 accounts; minimum 20 for the school presentation.\nPASS: member sample accounts \u2014 20 accounts; minimum 20 for the school presentation.\nPASS: members sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: share_entries sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: loan_applications sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: loans sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: payments sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: payment_requests sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: pipeline_records sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: pipeline_runs sample rows \u2014 20 rows; minimum 20 for the school presentation.\nPASS: Ledger reconciliation \u2014 Contract totals reconcile with recorded payments and balance.\nPASS: Health endpoint \u2014 Database-backed health check.\nPASS: Login page \u2014 Templates and routes render.\nPASS: Anonymous API restriction \u2014 Private loan data requires authentication.\nOverall presentation data: PASS\n"
+    },
+    {
+      "check": "Waitress smoke",
+      "exit_code": 0,
+      "seconds": 1.53,
+      "output_tail": "{\n  \"status\": \"PASS\",\n  \"server\": \"Waitress / serve.py\",\n  \"environment\": \"production\",\n  \"health_status\": 200,\n  \"login_status\": 200,\n  \"secure_session_cookie\": true,\n  \"manual_login_without_password_exposure\": true,\n  \"scope\": \"Real local WSGI process; external hosting and provider accounts not exercised.\"\n}\n"
+    }
+  ],
+  "scope": "Automated fresh-clone setup and local runtime checks; does not replace oral rehearsal, peer review or real sandbox payment proof."
+}

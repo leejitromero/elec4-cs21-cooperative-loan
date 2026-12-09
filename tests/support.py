@@ -43,7 +43,9 @@ class AppCase(unittest.TestCase):
             return session['csrf_token']
 
     def login(self, role='admin', email=None, password=None):
-        return self.client.post('/login', data={'email': email or ('admin@coop.demo' if role == 'admin' else 'member1@coop.demo'),
+        emails = {'admin': 'admin@coop.demo', 'member': 'member1@coop.demo',
+                  'bookkeeper': 'bookkeeper1@coop.demo', 'loan_officer': 'loan_officer1@coop.demo'}
+        return self.client.post('/login', data={'email': email or emails[role],
                                                  'password': password or self.passwords[role], 'csrf_token': self.csrf()})
 
     def mutate(self, path, data=None, method='POST'):

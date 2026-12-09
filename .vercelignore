@@ -1,0 +1,26 @@
+# Only application source and required assets belong in the deployment upload.
+.git/
+.github/
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.env*
+instance/
+.vercel/
+public/
+data/processed/
+tests/
+ai-slop/
+*.zip
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.key
+*.pem
+*credentials*.txt
+.coverage
+htmlcov/

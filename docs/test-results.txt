@@ -40,6 +40,9 @@ test_reconciles_principal (test_contract.CalculationContract.test_reconciles_pri
 test_zero_final_balance (test_contract.CalculationContract.test_zero_final_balance) ... ok
 test_zero_interest (test_contract.CalculationContract.test_zero_interest) ... ok
 test_zero_months (test_contract.CalculationContract.test_zero_months) ... ok
+test_identifier_collision_rolls_back_the_entire_business_batch (test_hosted_samples.HostedSampleTests.test_identifier_collision_rolls_back_the_entire_business_batch) ... ok
+test_interrupted_pipeline_resumes_without_duplicating_business_records (test_hosted_samples.HostedSampleTests.test_interrupted_pipeline_resumes_without_duplicating_business_records) ... ok
+test_preserves_existing_records_and_password_hashes_and_runs_once (test_hosted_samples.HostedSampleTests.test_preserves_existing_records_and_password_hashes_and_runs_once) ... ok
 test_acquire_positive_negative_boundary (test_pipeline.PipelineStages.test_acquire_positive_negative_boundary) ... ok
 test_clean_positive_negative_boundary (test_pipeline.PipelineStages.test_clean_positive_negative_boundary) ... ok
 test_failed_run_is_recorded (test_pipeline.PipelineStages.test_failed_run_is_recorded) ... ok
@@ -70,16 +73,27 @@ test_year_boundary_includes_new_year_holiday (test_readiness.ReadinessTests.test
 test_business_date_is_in_manila (test_readiness.SettingsTests.test_business_date_is_in_manila) ... ok
 test_local_secret_survives_app_restart (test_readiness.SettingsTests.test_local_secret_survives_app_restart) ... ok
 test_production_rejects_missing_secret_and_insecure_cookie (test_readiness.SettingsTests.test_production_rejects_missing_secret_and_insecure_cookie) ... ok
+test_explicit_staff_upgrade_preserves_owner_and_existing_officer_hash (test_roles.RoleMigrationTests.test_explicit_staff_upgrade_preserves_owner_and_existing_officer_hash) ... ok
+test_invalid_audit_reference_rolls_back_the_schema_upgrade (test_roles.RoleMigrationTests.test_invalid_audit_reference_rolls_back_the_schema_upgrade) ... ok
+test_old_schema_preserves_user_hash_and_audit_foreign_keys (test_roles.RoleMigrationTests.test_old_schema_preserves_user_hash_and_audit_foreign_keys) ... ok
+test_admin_creates_staff_and_password_is_never_returned (test_roles.RoleTests.test_admin_creates_staff_and_password_is_never_returned) ... ok
+test_bookkeeper_member_officer_payment_flow (test_roles.RoleTests.test_bookkeeper_member_officer_payment_flow) ... ok
+test_forbidden_mutations_do_not_change_ledger (test_roles.RoleTests.test_forbidden_mutations_do_not_change_ledger) ... ok
+test_page_permissions_and_role_labels (test_roles.RoleTests.test_page_permissions_and_role_labels) ... ok
 test_checkout_database_amount_and_reuse (test_services.IntegrationTests.test_checkout_database_amount_and_reuse) ... ok
 test_checkout_failure_no_ledger_write (test_services.IntegrationTests.test_checkout_failure_no_ledger_write) ... ok
+test_conflicting_or_invalid_webhook_identifiers_are_rejected (test_services.IntegrationTests.test_conflicting_or_invalid_webhook_identifiers_are_rejected) ... ok
+test_dashboard_id_requires_verified_completion_and_is_idempotent (test_services.IntegrationTests.test_dashboard_id_requires_verified_completion_and_is_idempotent) ... ok
 test_expired_canceled_unconfirmed_and_mismatch (test_services.IntegrationTests.test_expired_canceled_unconfirmed_and_mismatch) ... ok
 test_holidays_success_cache_and_adjustment (test_services.IntegrationTests.test_holidays_success_cache_and_adjustment) ... ok
 test_holidays_timeout_rate_limit_and_bad_payload (test_services.IntegrationTests.test_holidays_timeout_rate_limit_and_bad_payload) ... ok
+test_member_can_checkout_again_after_expiry_without_duplicate_customer (test_services.IntegrationTests.test_member_can_checkout_again_after_expiry_without_duplicate_customer) ... ok
 test_payment_configuration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok
 test_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok
+test_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 110.577s
+Ran 94 tests in 32.027s
 
 OK

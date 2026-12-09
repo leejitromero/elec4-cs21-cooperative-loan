@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "owner_and_original_user_ids_passwords_preserved": true,
+  "original_financial_records_retained": true,
+  "unchanged_tables_or_validated_audit_transitions": [
+    "members",
+    "share_entries",
+    "loan_applications",
+    "loans",
+    "payments",
+    "payment_requests",
+    "pipeline_records",
+    "pipeline_runs"
+  ],
+  "concurrent_review_actions_preserved": [
+    {
+      "application_id": 29,
+      "status": "approved",
+      "reviewer_role": "loan_officer",
+      "loan_id": 22
+    }
+  ],
+  "new_loans_linked_to_concurrent_approvals": [
+    22
+  ],
+  "foreign_key_violations": 0,
+  "role_counts": {
+    "admin": 21,
+    "bookkeeper": 20,
+    "loan_officer": 20,
+    "member": 20
+  }
+}

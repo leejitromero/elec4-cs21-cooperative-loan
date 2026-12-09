@@ -7,24 +7,25 @@
 <a class="brand" href="{{url_for('web.home')}}"><span class="brandmark">c<span>l</span><i></i></span><span>coop<span class="brand-light">ledger</span><small>COOPERATIVE MANAGEMENT</small></span></a>
 <div class="workspace"><span class="workspace-avatar">C</span><div>Cooperative workspace<small>Member and loan management</small></div><span class="live-dot"></span></div>
 <nav aria-label="Main navigation"><span class="nav-label">WORKSPACE</span>
-{% if current_user.role=='admin' %}
+{% if current_user.role!='member' %}
 {% set links=[('web.home','grid','Overview'),('web.members','users','Members'),('web.applications','layers','Loan applications'),('web.loans','wallet','Loan accounts'),('web.reports','chart','Reports & ledger')] %}
 {% else %}
 {% set links=[('web.home','grid','Overview'),('web.share_capital','users','My share capital'),('web.applications','layers','My applications'),('web.loans','wallet','My loans')] %}
 {% endif %}
+{% if can('manage_staff') %}{% set links=links+[('web.staff','users','Staff accounts')] %}{% endif %}
 {% set active_endpoint=request.endpoint %}
-{% if request.endpoint in ['web.new_member','web.edit_member'] or (request.endpoint=='web.share_capital' and current_user.role=='admin') %}{% set active_endpoint='web.members' %}
+{% if request.endpoint in ['web.new_member','web.edit_member'] or (request.endpoint=='web.share_capital' and current_user.role!='member') %}{% set active_endpoint='web.members' %}
 {% elif request.endpoint in ['web.loan_detail','web.loan_form'] %}{% set active_endpoint='web.loans' %}
 {% elif request.endpoint=='web.application_form' %}{% set active_endpoint='web.applications' %}{% endif %}
 {% for endpoint,symbol,label in links %}<a class="nav-link {{'active' if active_endpoint==endpoint else ''}}" href="{{url_for(endpoint)}}" {% if active_endpoint==endpoint %}aria-current="{{'page' if request.endpoint==endpoint else 'location'}}"{% endif %}>{{icon(symbol)}}<span>{{label}}</span>{% if active_endpoint==endpoint %}<b class="nav-active-dot"></b>{% endif %}</a>{% endfor %}
 <details class="project-tools" {% if request.endpoint in ['web.pipeline','web.architecture','web.compare'] %}open{% endif %}><summary>Project tools</summary>
-{% if current_user.role=='admin' %}<a class="nav-link" href="{{url_for('web.pipeline')}}">{{icon('flow')}}<span>Data pipeline</span></a>{% endif %}
+{% if current_user.role!='member' %}<a class="nav-link" href="{{url_for('web.pipeline')}}">{{icon('flow')}}<span>Data pipeline</span></a>{% endif %}
 <a class="nav-link" href="{{url_for('web.architecture')}}">{{icon('layers')}}<span>System architecture</span></a><a class="nav-link" href="{{url_for('web.compare')}}">{{icon('compare')}}<span>Before & after</span></a></details></nav>
-<div class="sidebar-bottom"><div class="profile"><span class="avatar">{{current_user.name[0]}}</span><div><strong>{{current_user.name}}</strong><small>{{'Administrator' if current_user.role=='admin' else 'Member account'}}</small></div></div>
+<div class="sidebar-bottom"><div class="profile"><span class="avatar">{{current_user.name[0]}}</span><div><strong>{{current_user.name}}</strong><small>{{role_labels[current_user.role]}}</small></div></div>
 <form method="post" action="{{url_for('web.logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="btn outline full sign-out" aria-label="Sign out">{{icon('logout')}} Sign out</button></form></div></aside>{% endif %}
 <div class="app-shell {{'without-sidebar' if not current_user else ''}}"><div class="topbar"><div class="topbar-left">
 {% if current_user %}<button id="nav-toggle" class="icon-button mobile-menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">{{icon('menu')}}</button>{% endif %}
-<span class="breadcrumb">Coop Ledger <span>/</span> {% block crumb %}Overview{% endblock %}</span></div><div class="topbar-right">{% if current_user %}<span class="topbar-role">{{'Administrator' if current_user.role=='admin' else 'Member workspace'}}</span>{% endif %}<span class="topbar-date">ELEC4 · CS-21</span>{% if current_user %}<span class="avatar small">{{current_user.name[0]}}</span>{% endif %}</div></div>
+<span class="breadcrumb">Coop Ledger <span>/</span> {% block crumb %}Overview{% endblock %}</span></div><div class="topbar-right">{% if current_user %}<span class="topbar-role">{{role_labels[current_user.role]}}</span><span class="avatar small">{{current_user.name[0]}}</span>{% endif %}</div></div>
 <main id="main" tabindex="-1"><div class="page-heading"><div><p class="eyebrow">{% block eyebrow %}YOUR COOPERATIVE, AT A GLANCE{% endblock %}</p><h1>{% block heading %}Financial overview{% endblock %}</h1><p class="page-description">{% block description %}Members, loans, and payments in one place.{% endblock %}</p></div><div class="heading-actions">{% block actions %}{% endblock %}</div></div>
 {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="message {{category}}" role="{{'alert' if category=='error' else 'status'}}">{{message}}</div>{% endfor %}{% endwith %}
-<div id="global-message" class="message" role="status" hidden></div>{% block content %}{% endblock %}<footer class="page-footer"><span>Coop Ledger · Cooperatives Loan Amortization and Member Ledger</span><span>ELEC4 · CS-21</span></footer></main></div></body></html>
+<div id="global-message" class="message" role="status" hidden></div>{% block content %}{% endblock %}<footer class="page-footer"><span>Coop Ledger · Cooperative Loan & Member Ledger</span><div class="team-credits"><span>Developed by</span><span>{{team_members|join(' · ')}}</span></div></footer></main></div></body></html>

@@ -10,8 +10,8 @@ from dotenv import load_dotenv
 from flask import Flask, g, jsonify, render_template, request, session
 from werkzeug.exceptions import HTTPException, BadRequest
 
-from config import BASE_DIR, DB_PATH, RUNTIME_DIR
-from loan_app.auth import is_api
+from config import BASE_DIR, DB_PATH, RUNTIME_DIR, TEAM_MEMBERS
+from loan_app.auth import is_api, can, ROLE_LABELS
 from loan_app.calculations import ValidationError
 from loan_app.db import connect, init_db, ensure_admin, DatabaseUnavailableError
 from loan_app.domain import ConflictError
@@ -64,7 +64,8 @@ def create_app(test_config=None):
 
     @app.context_processor
     def shared_context():
-        return {'current_user': g.user, 'csrf_token': session.get('csrf_token', ''),
+        return {'current_user': g.user, 'csrf_token': session.get('csrf_token', ''), 'team_members': TEAM_MEMBERS,
+                'can': can, 'role_labels': ROLE_LABELS,
                 'payment_enabled': bool(app.config['XENDIT_SECRET_KEY'].startswith('xnd_development_') and app.config['XENDIT_CALLBACK_TOKEN'])}
 
     @app.template_filter('peso')

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon %}
+{% block title %}Staff accounts{% endblock %}{% block crumb %}Staff accounts{% endblock %}
+{% block eyebrow %}THE RIGHT ACCESS FOR EACH RESPONSIBILITY{% endblock %}
+{% block heading %}Staff accounts{% endblock %}
+{% block description %}Create a separate login for each administrator, bookkeeper and loan officer.{% endblock %}
+{% block content %}
+<section class="card flow-guide"><div class="cardhead"><h2>Clear responsibilities</h2></div><p><strong>Bookkeeper:</strong> member registration, share capital and payment posting. <strong>Loan Officer:</strong> application review, approval and loan terms. <strong>Administrator:</strong> staff accounts and full oversight. Members are registered separately in the member directory.</p></section>
+<section class="card formcard"><div class="cardhead"><h2>Create a staff login</h2></div>
+<form data-api="/api/staff" data-success="/staff"><div class="form-error message error" role="alert" hidden></div>
+<div class="two"><div><label for="name">Full name *</label><input id="name" name="name" maxlength="100" required autocomplete="name"></div><div><label for="email">Email *</label><input id="email" name="email" type="email" maxlength="150" required autocomplete="email"></div>
+<div><label for="role">Account role *</label><select id="role" name="role" required><option value="bookkeeper">Bookkeeper</option><option value="loan_officer">Loan Officer</option><option value="admin">Administrator</option></select></div>
+<div><label for="staff-password">Initial password *</label><input id="staff-password" name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password"><p class="hint">10–128 characters. Share privately with the account owner.</p></div></div>
+<button class="btn" type="submit">{{icon('plus')}} Create staff account</button></form></section>
+<section class="card"><div class="cardhead"><h2>Staff directory <span class="count-tag">{{staff|length}}</span></h2></div><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>{% for user in staff %}<tr><td>{{user.name}}</td><td>{{user.email}}</td><td><span class="subtle-tag">{{role_labels[user.role]}}</span></td></tr>{% endfor %}</tbody></table></div><p class="table-note">Passwords and financial records are not shown in this directory. Existing account roles are preserved; an account migration does not rewrite historical approvals or payments.</p></section>
+{% endblock %}

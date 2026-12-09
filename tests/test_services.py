@@ -104,3 +104,76 @@ class IntegrationTests(AppCase):
         result=self.client.post('/xendit/webhook',json=event,headers={'x-callback-token':'test-callback-token'})
         self.assertEqual(result.status_code,503)
         self.assertIn('error',result.json)
+
+
+    @patch('loan_app.services.requests.get')
+    def test_dashboard_id_requires_verified_completion_and_is_idempotent(self, get):
+        self.insert_pending();self.login()
+        before=self.client.get('/api/loans/1').json['paid']
+        event={'event':'payment_session.completed','data':{'id':'ps-unit-1','status':'COMPLETED'}}
+        verified={'payment_session_id':'ps-unit-1','reference_id':'ORDER-TEST','amount':100,
+                  'currency':'PHP','country':'PH','status':'ACTIVE'}
+        get.return_value.json.return_value=verified
+        headers={'x-callback-token':'test-callback-token'}
+        self.assertEqual(self.client.post('/xendit/webhook',json=event,headers=headers).json['status'],'ACTIVE')
+        self.assertEqual(self.client.get('/api/loans/1').json['paid'],before)
+        get.return_value.json.return_value=dict(verified,status='COMPLETED')
+        for _ in range(2):
+            self.assertEqual(self.client.post('/xendit/webhook',json=event,headers=headers).json['status'],'COMPLETED')
+        self.assertEqual(self.client.get('/api/loans/1').json['paid'],before+100)
+
+    @patch('loan_app.services.requests.get')
+    def test_unregistered_dashboard_probe_is_acknowledged_without_credit(self, get):
+        self.configure_payment()
+        with self.app.app_context(),connect() as db:
+            before={table:db.execute('SELECT COUNT(*) FROM '+table).fetchone()[0]
+                    for table in ('payments','payment_requests')}
+        for field in ('id','payment_session_id'):
+            event={'event':'payment_session.completed','data':{field:'ps-unregistered-dashboard-probe','status':'COMPLETED'}}
+            self.assertEqual(self.client.post('/xendit/webhook',json=event).status_code,401)
+            result=self.client.post('/xendit/webhook',json=event,headers={'x-callback-token':'test-callback-token'})
+            self.assertEqual(result.status_code,200)
+            self.assertEqual(result.json,{'ok':True,'ignored':True,'reason':'unregistered_session'})
+        get.assert_not_called()
+        with self.app.app_context(),connect() as db:
+            after={table:db.execute('SELECT COUNT(*) FROM '+table).fetchone()[0] for table in before}
+        self.assertEqual(before,after)
+
+    @patch('loan_app.services.requests.get')
+    def test_conflicting_or_invalid_webhook_identifiers_are_rejected(self, get):
+        self.insert_pending()
+        for data in ({'id':'ps-unit-1','payment_session_id':'ps-other'},
+                     {'id':'ps-../../invalid'}, {}, {'id':['ps-unit-1']}):
+            result=self.client.post('/xendit/webhook',json={'event':'payment_session.completed','data':data},
+                                    headers={'x-callback-token':'test-callback-token'})
+            self.assertEqual(result.status_code,400)
+        get.assert_not_called()
+        with self.app.app_context(),connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM payments WHERE reference='ps-unit-1'").fetchone()[0],0)
+
+
+    @patch('loan_app.services.requests.post')
+    def test_member_can_checkout_again_after_expiry_without_duplicate_customer(self, post):
+        self.configure_payment();self.login('member')
+        seen=set()
+        def provider_response(*args, **kwargs):
+            customer_ref=kwargs['json']['customer']['reference_id']
+            if customer_ref in seen:
+                raise requests.HTTPError('409 duplicate inline customer reference')
+            seen.add(customer_ref)
+            response=Mock()
+            response.json.return_value={'payment_session_id':f'ps-cycle-{len(seen)}',
+                                        'payment_link_url':f'https://checkout-staging.xendit.co/sessions/ps-cycle-{len(seen)}'}
+            return response
+        post.side_effect=provider_response
+        first=self.mutate('/api/loans/1/checkout')
+        self.assertEqual(first.status_code,201)
+        self.assertEqual(self.mutate('/api/loans/1/checkout').status_code,200)
+        self.assertEqual(post.call_count,1)
+        with self.app.app_context(),connect() as db:
+            db.execute("UPDATE payment_requests SET status='EXPIRED' WHERE id=?",(first.json['id'],))
+        second=self.mutate('/api/loans/1/checkout')
+        self.assertEqual(second.status_code,201)
+        self.assertNotEqual(first.json['id'],second.json['id'])
+        self.assertEqual(first.json['amount'],second.json['amount'])
+        self.assertEqual(post.call_count,2)
