@@ -1,6 +1,6 @@
 # Coop Ledger: Taglish System Flow at Defense Guide
 
-**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+**Live role update verified • 9 December 2026:** Administrator, Bookkeeper, Loan Officer and Member now have separate server-enforced permissions. Online counts: **21 Admin (owner + 20 samples), 20 Bookkeeper, 20 Loan Officer and 20 Member**. Owner credentials and existing financial history are preserved. Local verification: 90 tests and 19 browser checks; all 80 sample logins plus the owner were verified online.
 
 **ELEC4 CS-21 — Cooperatives Loan Amortization and Member Ledger**
 
@@ -73,9 +73,9 @@ Status sources: actual code, [deployment evidence](docs/deployment-results.json)
 
 **Four authorization roles:** `admin`, `bookkeeper`, `loan_officer`, `member`. Bookkeeper handles members/capital/payments; Loan Officer handles review and loan terms; Member handles own application/records; Administrator handles staff accounts and oversight. The three intended operational users are now separate in code. The additional Administrator role is also included in the 20-per-role quota.
 
-Bookkeeper or Administrator ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system, explicitly loaded na ang required samples: 21 admins kasama ang original owner at 20 members. Walang automatic login, approval o sample loading on startup.
+Bookkeeper or Administrator ang gumagawa ng member at linked login; walang public self-registration. Fresh local startup: one admin, zero preloaded operational records. Sa current live system: 21 Administrators including the owner, 20 Bookkeepers, 20 Loan Officers and 20 Members. All role logins and permissions were verified. Walang automatic login, approval o sample loading on startup.
 
-Live records: **20 members, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records at 20 actual pipeline runs**. Account list/passwords: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Personal admin: Jit Lee S. Romero, separate from the 20 fictional officers. Updated na ang requested passwords; current personal login is in private `Downloads/admin-credentials.txt`. Natural pero fictional full names ang sample members/officers. Ang tatlong team names ay developer credits; fictional ang financial sample records. SIMULATED requests are not actual provider transactions.
+Verified live data: at least 20 records in each main table; actual counts are in docs/role-release-results.json. Additional genuine user applications, approvals and payments are preserved. Owner credentials are separate from the 80 fictional sample logins in the private Downloads account list. All three group names remain developer credits.
 
 ## 4. Main system flow
 
@@ -649,7 +649,7 @@ Core features, deployment and hosted sample quotas are verified. Pending ang act
 
 **Q57. Bakit 20 admins kung one admin ang normal setup?**
 
-PDF requires at least 20 users per actual role for presentation. Actual roles are Administrator, Bookkeeper, Loan Officer and Member. Local presentation has 20 in each (80 total); the planned hosted upgrade has 21 admins including the owner, 20 bookkeepers, 20 loan officers and 20 members (81 total). Current live role migration remains pending. The prepared local four-role dataset satisfies the quota; hosted verification is pending; daily operations do not require that many admins. Samples were explicitly loaded once, with backup and original account preservation; they are never auto-loaded on startup.
+PDF requires at least 20 users per actual role for presentation. Actual roles are Administrator, Bookkeeper, Loan Officer and Member. Local presentation has 20 in each (80 total); the verified hosted system has 21 admins including the owner, 20 bookkeepers, 20 loan officers and 20 members (81 total). Live role migration is complete and verified. The prepared local four-role dataset satisfies the quota; hosted role/count verification also passed; daily operations do not require that many admins. Samples were explicitly loaded once, with backup and original account preservation; they are never auto-loaded on startup.
 
 **Q58. Gumamit ba ng AI? Ano ang actual contribution ninyo?**
 
@@ -715,4 +715,4 @@ Academic fixed-contract model with no fees/rebate/restructuring, full reversal/a
 
 Rehearse using four separate logins: Administrator creates staff → Bookkeeper registers member and capital → Member submits Pending → Loan Officer approves → Bookkeeper posts payment → Member verifies own balance → staff checks delinquency/CSV → sign out. Tests exercise forbidden operations directly, so hiding a button is not the security boundary.
 
-The previous live evidence predates this change. The local release is tested, but the live role migration and provider compatibility rehearsal still require owner-approved maintenance. A role label or 20 sample records alone does not demonstrate working permission separation.
+Updated hosted-role evidence verifies all four roles. The owner approved maintenance; cloud rollback rehearsal and private-copy migration both passed before the schema upgrade. All 80 sample logins plus the owner were verified after deployment. A role label or 20 sample records alone does not demonstrate working permission separation.

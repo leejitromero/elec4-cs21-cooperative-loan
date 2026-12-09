@@ -1,6 +1,6 @@
 # Coop Ledger
 
-**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+**Live role update verified • 9 December 2026:** Administrator, Bookkeeper, Loan Officer and Member now have separate server-enforced permissions. Online counts: **21 Admin (owner + 20 samples), 20 Bookkeeper, 20 Loan Officer and 20 Member**. Owner credentials and existing financial history are preserved. Local verification: 90 tests and 19 browser checks; all 80 sample logins plus the owner were verified online.
 ## Complete Local Setup, Testing, Usage and Deployment Guide
 
 **ELEC4 • Cooperative Loan Amortization and Member Ledger**  
@@ -399,7 +399,7 @@ The existing live system already has a GitHub repository, Vercel project and Tur
 | Website | https://elec4-cs21-cooperative-loan.vercel.app |
 | Turso database | `elec4-cs21-cooperative-loan`, group `coop-ledger` |
 
-Use the existing owner accounts. Review production settings privately in the dashboards. Routine code updates do not need a new database, new owner account or reseeding. The existing deployment handoff reports the previous two-role sample data online; this guide's fresh verification checked public routes, not a new authenticated recount of the production dataset.
+Use the existing owner accounts. Review production settings privately in the dashboards. Routine code updates do not need a new database, new owner account or reseeding. The updated deployment handoff records verified four-role sample data online; this guide's fresh verification checked public routes, not a new authenticated recount of the production dataset.
 
 ### Checklist for a new deployment or reviewed update
 
@@ -412,7 +412,7 @@ Use the existing owner accounts. Review production settings privately in the das
 - Test-only Xendit credentials and webhook for the required actual sandbox payment demonstration.
 - Required 20+ presentation data, external API proof, architecture, comparison and test evidence ready for the defense.
 
-The local working branch at this check was `docs/github-readiness`. This does not establish that all changes are already merged into `main`. Confirm the reviewed commit and GitHub Actions results before deployment; the current configuration automatically deploys Git pushes only from `main`.
+The role release is committed on `fix/separate-cooperative-roles`. The live feature release is verified; the feature branch still needs genuine teammate review before merging into `main`. Confirm the reviewed commit and GitHub Actions results before deployment; the current configuration automatically deploys Git pushes only from `main`.
 
 ## 12. First-time cloud setup and exact inputs
 
@@ -573,12 +573,12 @@ Official references: [Create a Payment Session](https://docs.xendit.co/apidocs/c
 | Fresh holiday service lookup | LIVE provider response; 18 PH holiday rows for 2026 |
 | Public GitHub contribution / PR check | Contributors include `leejitromero` and `KentWinsley`; PR #1 is open and unmerged |
 
-These checks cover local behavior and public hosted reachability. They do not establish a new authenticated live financial audit, a new cloud backup, a completed payment at Xendit, or genuine teammate contribution history. The retained `DEPLOYMENT.md` and `docs/deployment-results.json` contain earlier hosted-workflow evidence.
+These checks cover local behavior and public hosted reachability. They do not establish a new authenticated live financial audit, a new cloud backup, a completed payment at Xendit, or genuine teammate contribution history. Current role evidence is in `docs/hosted-role-results.json`, `docs/role-preservation-results.json` and `docs/role-release-results.json`; earlier hosted-workflow evidence is retained in `docs/deployment-results.json`.
 
 ### Items that still need actual account/user action for submission
 
 - Complete a real Xendit **sandbox** transaction and capture provider-to-ledger proof.
-- Verify the selected hosted presentation dataset still has 20+ users per role and 20+ records per main table.
+- The live role/table minimums passed; recheck before presentation if data is intentionally changed.
 - Verify all three members have authentic contributions and reviews from their own accounts. The public contributors list currently shows `leejitromero` and `KentWinsley`; Cristopher's contribution was not visible in that check. PR #1 still needs genuine review/merge as appropriate.
 - Confirm the intended reviewed source is merged/deployed and the instructor can open the live URL.
 - Rehearse the complete flow, external API source, tests, pipeline, architecture and before/after comparison. Every member should be able to explain the whole system.
@@ -605,7 +605,7 @@ For daily use, follow section 6. For local setup, sections 3–5. For testing, s
 
 ## 18. Role upgrade: revised local practice
 
-The role-separated source is ready locally. The live site still uses the previous role setup until its authorized maintenance migration/deployment finishes. Normal local owner login is unchanged. Administrator opens **Staff accounts** to create Bookkeeper and Loan Officer logins (name, unique email, role and a private 10–128-character initial password). Then follow section 6 with these logins:
+The role-separated source is ready locally and deployed online. All four live role types were verified in real HTTP and browser checks. Normal local owner login is unchanged. Administrator opens **Staff accounts** to create Bookkeeper and Loan Officer logins (name, unique email, role and a private 10–128-character initial password). Then follow section 6 with these logins:
 
 1. Bookkeeper: register member and post capital.
 2. Member: sign in, calculate estimate and submit Pending.
@@ -616,6 +616,10 @@ The role-separated source is ready locally. The live site still uses the previou
 
 For local sample practice, run section 7 and use the four local sample emails listed there. The password file now has three private lines; old first/second passwords are preserved. Bookkeeper cannot approve; Loan Officer cannot post payments or change member profiles; Member cannot view another member's records. Both staff roles may read member/loan/report data for their responsibilities.
 
-After explicit hosted migration, sample emails will be `admin01@coop.example`, `bookkeeper01@coop.example`, `officer01@coop.example` (Loan Officer) and `member01@coop.example`. Target role counts: **21 Administrator, 20 Bookkeeper, 20 Loan Officer, 20 Member**. Existing `officer01`–`officer20` accounts keep their IDs/passwords while their role becomes Loan Officer. Owner stays `jitlee@coop.local` with the same password.
+Verified hosted sample emails are `admin01@coop.example`, `bookkeeper01@coop.example`, `officer01@coop.example` (Loan Officer) and `member01@coop.example`. Verified live role counts: **21 Administrator, 20 Bookkeeper, 20 Loan Officer, 20 Member**. Existing `officer01`–`officer20` accounts keep their IDs/passwords while their role becomes Loan Officer. Owner stays `jitlee@coop.local` with the same password.
 
-See DEPLOYMENT.md's four-role maintenance section for the backup, explicit migration command, integrity checks and release order. Automatic approval review requires explicit owner consent before the production backup/schema change; no production role changes have been performed for this release yet. Real Xendit sandbox payment proof remains outstanding.
+See DEPLOYMENT.md's four-role maintenance section for the backup, explicit migration command, integrity checks and release order. The owner approved the private backup and production schema change. Both rehearsals, the live role upgrade, preservation checks and hosted login/permission checks passed. Real Xendit sandbox payment proof remains outstanding.
+
+### Completed live release evidence
+
+The four-role upgrade is live and verified on 9 December 2026. Production counts: 21 Administrator, 20 Bookkeeper, 20 Loan Officer and 20 Member. All 80 sample logins plus the owner passed. Actual Chrome checks passed every role at 390/768/1280px with no JavaScript or server errors. Existing owner credentials and original financial rows were preserved; authenticated reviews/payments made during maintenance remain saved. The private online account file is `Downloads/CoopLedger_Sample_Accounts.txt`. Real Xendit sandbox transaction proof and genuine peer review/contributor history remain separate tasks.

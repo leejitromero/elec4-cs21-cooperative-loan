@@ -1,6 +1,6 @@
 # Vercel deployment handoff
 
-**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+**Live role update verified • 9 December 2026:** Administrator, Bookkeeper, Loan Officer and Member now have separate server-enforced permissions. Online counts: **21 Admin (owner + 20 samples), 20 Bookkeeper, 20 Loan Officer and 20 Member**. Owner credentials and existing financial history are preserved. Local verification: 90 tests and 19 browser checks; all 80 sample logins plus the owner were verified online.
 
 For step-by-step commands, sample inputs, database choices and deployment settings, see the [complete Taglish local setup, testing and deployment guide](LOCAL_SETUP_AND_DEPLOYMENT.md).
 
@@ -10,7 +10,7 @@ For step-by-step commands, sample inputs, database choices and deployment settin
 
 - Vercel project: `leejit-romero-s-projects/elec4-cs21-cooperative-loan`; GitHub repository connected, root `./`, production branch `main`.
 - Turso organization: `leejitromero`; group `coop-ledger`; database `elec4-cs21-cooperative-loan`; engine `tursodb`; region `aws-ap-southeast-1`.
-- Original cloud bootstrap started empty. The requested hosted presentation dataset was later added once: 20 sample admins plus the preserved owner, 20 members and 20+ records per main table. Owner account is personalized as Jit Lee S. Romero; current login matches updated private `instance/admin-credentials.txt` and Downloads/admin-credentials.txt; sample logins are private in Downloads/CoopLedger_Sample_Accounts.txt. Fresh ZIP installs create a different local password. Never commit or publicly show passwords.
+- Original cloud bootstrap started empty. The requested hosted presentation dataset was later added once: 20 sample Administrators plus the preserved owner, 20 Bookkeepers, 20 Loan Officers, 20 Members and at least 20 records per main table. Owner account is personalized as Jit Lee S. Romero; current login matches updated private `instance/admin-credentials.txt` and Downloads/admin-credentials.txt; sample logins are private in Downloads/CoopLedger_Sample_Accounts.txt. Fresh ZIP installs create a different local password. Never commit or publicly show passwords.
 - Production settings are in Vercel Environment Variables. The session key, database token and admin password are sensitive values. The owner explicitly authorized their transfer. An ignored local recovery copy is `instance/cloud-production.env`; do not copy it into the deployed source or public repository.
 - The application database token was issued for 365 days on 6 December 2026. Before expiry, issue a replacement for this database, update `TURSO_AUTH_TOKEN` in Vercel and the private recovery copy, redeploy and verify `/health` plus login. Do not regenerate `FLASK_SECRET` during routine redeploys.
 - `vercel.json` allows automatic Git deployments only from `main`. Review and merge changes through genuine member review. Other branches need a separate preview database before preview deployments are enabled; production secrets are only configured for Production.
@@ -120,13 +120,15 @@ Both the separate local presentation dataset and the current hosted samples incl
 
 ## Four-role maintenance release — prepared 9 December 2026
 
-The source upgrade and local tests are prepared; the production migration/deployment is pending explicit maintenance approval. The old online role counts remain 21 admin / 20 member until it completes.
+Completed on 9 December 2026 with explicit owner approval: verified private backup, rollback-only cloud schema rehearsal, full private-copy rehearsal, schema expansion, deployment, role-specific account upgrade and preservation audit. Live counts are 21 admin / 20 bookkeeper / 20 loan_officer / 20 member. The following steps document the repeatable maintenance procedure.
 
 1. Preserve the current hosted schema/data in a private, verified backup. Rehearse the same migration on an isolated database. The schema upgrade uses SQLite's documented create/copy/drop/rename procedure inside one transaction; foreign-key enforcement is disabled only on the maintenance connection and checked before commit. This requires provider compatibility verification before applying it to the actual hosted `users` table.
 2. Set the intended remote connection privately. Run `python -m scripts.seed --upgrade-roles --backup-confirmed` only as intentional maintenance after approval and backup. Existing hosted schemas are not migrated by a Vercel cold start. The explicit script expands the role constraint, retains user IDs/hashes and reclassifies the known 20 fictional officer accounts as `loan_officer`; creates 20 fictional bookkeepers and 20 sample administrators. Owner stays Admin. Existing members, capital, loans, applications, payments and their audit references are preserved.
 3. Confirm role counts: admin 21 (owner + 20 samples), bookkeeper 20, loan_officer 20, member 20. Reconcile all financial rows with the backup and run `PRAGMA foreign_key_check`. Do not rerun financial sample loading to add these staff roles.
 4. Deploy the verified code to the existing Vercel project with its existing private environment variables. Preserve the database token, session key and owner password.
 5. Verify owner + every sample role login/logout, Bookkeeper registration/capital/payment, Member application/own-record restriction, Loan Officer approval/rejection, all staff reports and forbidden API mutations. Verify persistence. Use isolated fixtures for financial write scenarios.
-6. Refresh the private Downloads account list and submission ZIP/PDF after actual hosted verification. Keep the live-upgrade-pending banner until the release has succeeded. Genuine member review and actual Xendit sandbox payment proof remain separate requirements.
+6. Refresh the private Downloads account list and submission ZIP/PDF after actual hosted verification. The live release banner now records successful verification. Genuine member review and actual Xendit sandbox payment proof remain separate requirements.
 
 Local sample data requires 80 users (20 per role); the existing hosted owner makes the hosted total 81. Normal fresh local work remains empty except for one Administrator; explicit sample scripts are the only sample-loading path.
+
+Hosted checks passed all 80 sample logins plus the owner, per-role page/authorization/logout checks, and actual Chrome layouts at 390/768/1280px. Main remains unchanged pending real teammate review; this production release uses the verified feature commit. Production environment values and owner password were retained.

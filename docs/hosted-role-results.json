@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-09",
+  "url": "https://elec4-cs21-cooperative-loan.vercel.app",
+  "scope": "Read-only pages/logins and rejected authorization/validation requests; no financial rows inserted.",
+  "roles": {
+    "admin": {
+      "login": true,
+      "pages": [
+        "/applications",
+        "/loans",
+        "/share-capital",
+        "/members",
+        "/reports",
+        "/pipeline"
+      ],
+      "staff_directory_status": 200,
+      "forbidden_mutations": 0,
+      "logout": true
+    },
+    "bookkeeper": {
+      "login": true,
+      "pages": [
+        "/applications",
+        "/loans",
+        "/share-capital",
+        "/members",
+        "/reports",
+        "/pipeline"
+      ],
+      "staff_directory_status": 403,
+      "forbidden_mutations": 3,
+      "logout": true
+    },
+    "loan_officer": {
+      "login": true,
+      "pages": [
+        "/applications",
+        "/loans",
+        "/share-capital",
+        "/members",
+        "/reports",
+        "/pipeline"
+      ],
+      "staff_directory_status": 403,
+      "forbidden_mutations": 4,
+      "logout": true
+    },
+    "member": {
+      "login": true,
+      "pages": [
+        "/applications",
+        "/loans",
+        "/share-capital"
+      ],
+      "staff_directory_status": 403,
+      "forbidden_mutations": 4,
+      "logout": true
+    }
+  },
+  "errors": [],
+  "sample_logins_verified": 80,
+  "owner_login_verified": true,
+  "status": "PASS"
+}

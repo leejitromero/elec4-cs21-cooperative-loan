@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "status": "local_verified_hosted_upgrade_pending_approval",
+  "status": "live_verified",
   "roles": [
     "admin",
     "bookkeeper",
@@ -76,10 +76,8 @@
   "server_errors": [],
   "scope": "Isolated local databases; existing hosted users and financial records unchanged.",
   "remaining": [
-    "Owner approval for private production backup and schema/role migration",
-    "Remote provider migration compatibility rehearsal",
-    "Deployment and hosted role verification",
-    "Genuine contributor review and actual Xendit sandbox proof"
+    "Actual Xendit sandbox provider transaction proof",
+    "Genuine teammate review/merge and all members contribution history"
   ],
   "unittest_tests": 90,
   "pytest_tests": 90,
@@ -88,5 +86,115 @@
     "Retains IDs, password hashes and audit foreign keys",
     "Invalid foreign-key history rolls back the schema upgrade",
     "Explicit staff fixtures preserve the owner and existing officer hashes"
-  ]
+  ],
+  "live_url": "https://elec4-cs21-cooperative-loan.vercel.app",
+  "owner_approved_maintenance": true,
+  "remote_schema_rehearsal": "PASS; probe transaction rolled back",
+  "private_backup_rehearsal": "PASS",
+  "deployment_id": "dpl_DFdBmqJYnLiAvnpj4QQzng6RL5tR",
+  "code_commit": "a10b3995fcaf4b48fd5f77de7429925583084238",
+  "hosted_counts": {
+    "roles": {
+      "admin": 21,
+      "bookkeeper": 20,
+      "loan_officer": 20,
+      "member": 20
+    },
+    "tables": {
+      "members": 20,
+      "share_entries": 20,
+      "loan_applications": 30,
+      "loans": 22,
+      "payments": 21,
+      "payment_requests": 20,
+      "pipeline_records": 20,
+      "pipeline_runs": 20
+    }
+  },
+  "hosted_http": {
+    "date": "2026-12-09",
+    "url": "https://elec4-cs21-cooperative-loan.vercel.app",
+    "scope": "Read-only pages/logins and rejected authorization/validation requests; no financial rows inserted.",
+    "roles": {
+      "admin": {
+        "login": true,
+        "pages": [
+          "/applications",
+          "/loans",
+          "/share-capital",
+          "/members",
+          "/reports",
+          "/pipeline"
+        ],
+        "staff_directory_status": 200,
+        "forbidden_mutations": 0,
+        "logout": true
+      },
+      "bookkeeper": {
+        "login": true,
+        "pages": [
+          "/applications",
+          "/loans",
+          "/share-capital",
+          "/members",
+          "/reports",
+          "/pipeline"
+        ],
+        "staff_directory_status": 403,
+        "forbidden_mutations": 3,
+        "logout": true
+      },
+      "loan_officer": {
+        "login": true,
+        "pages": [
+          "/applications",
+          "/loans",
+          "/share-capital",
+          "/members",
+          "/reports",
+          "/pipeline"
+        ],
+        "staff_directory_status": 403,
+        "forbidden_mutations": 4,
+        "logout": true
+      },
+      "member": {
+        "login": true,
+        "pages": [
+          "/applications",
+          "/loans",
+          "/share-capital"
+        ],
+        "staff_directory_status": 403,
+        "forbidden_mutations": 4,
+        "logout": true
+      }
+    },
+    "errors": [],
+    "sample_logins_verified": 80,
+    "owner_login_verified": true,
+    "status": "PASS"
+  },
+  "hosted_browser": {
+    "status": "PASS",
+    "roles": [
+      "admin",
+      "bookkeeper",
+      "loan_officer",
+      "member"
+    ],
+    "viewports": [
+      390,
+      768,
+      1280
+    ],
+    "javascript_errors": [],
+    "server_errors": [],
+    "scope": "Actual production login/navigation/role controls/logout; no financial writes."
+  },
+  "preservation_audit": "docs/role-preservation-results.json",
+  "ci": {
+    "Python 3.11": "PASS",
+    "Python 3.14": "PASS"
+  }
 }

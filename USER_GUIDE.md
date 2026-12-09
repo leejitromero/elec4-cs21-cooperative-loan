@@ -1,10 +1,10 @@
 # Paano gamitin ang Coop Ledger
 
-**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+**Live role update verified • 9 December 2026:** Administrator, Bookkeeper, Loan Officer and Member now have separate server-enforced permissions. Online counts: **21 Admin (owner + 20 samples), 20 Bookkeeper, 20 Loan Officer and 20 Member**. Owner credentials and existing financial history are preserved. Local verification: 90 tests and 19 browser checks; all 80 sample logins plus the owner were verified online.
 
 For step-by-step commands, sample inputs, database choices and deployment settings, see the [complete Taglish local setup, testing and deployment guide](LOCAL_SETUP_AND_DEPLOYMENT.md).
 
-**Existing live workspace before role upgrade:** may 20 fictional sample members, loans at payments, at pending applications para sa presentation. May 20 sample admin accounts bukod sa original owner admin. Sample logins: private `CoopLedger_Sample_Accounts.txt` sa Downloads. Fresh local installs start empty. After the explicit role upgrade, hosted samples target 81 users: 21 admins (owner + 20), 20 bookkeepers, 20 loan officers and 20 members. Walang automatic login, approval o sample reload.
+**Live workspace:** verified 81 accounts: owner Admin + 20 sample Administrators, 20 Bookkeepers, 20 Loan Officers and 20 Members. All sample accounts can log in online. Private logins are in `Downloads/CoopLedger_Sample_Accounts.txt`; owner login remains in `Downloads/admin-credentials.txt`. Normal fresh local installations start with one Administrator and empty operational records.
 
 ## 1. Buksan at mag-login
 
@@ -137,7 +137,7 @@ Explicit one-time preparation ang hosted dataset; hindi ito niloload ulit sa sta
 
 Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para sa hosting maintenance: [DEPLOYMENT.md](DEPLOYMENT.md). Live na ang public deployment; hindi pa configured ang actual Xendit sandbox checkout. Manual admin payment posting ang normal flow.
 
-## Role-specific sample login guide after the hosted upgrade
+## Verified role-specific sample logins
 
 | Role | Hosted example email | Local presentation example |
 |---|---|---|

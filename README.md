@@ -1,6 +1,6 @@
 # 1. Coop Ledger · ELEC4 CS-21
 
-**Role update • 9 December 2026:** This source separates Administrator, Bookkeeper, Loan Officer and Member permissions. Local verification is complete. **The existing online site still uses the previous roles until the owner-approved database upgrade and deployment are completed.** Do not use the new sample logins online before that step.
+**Live role update verified • 9 December 2026:** Administrator, Bookkeeper, Loan Officer and Member now have separate server-enforced permissions. Online counts: **21 Admin (owner + 20 samples), 20 Bookkeeper, 20 Loan Officer and 20 Member**. Owner credentials and existing financial history are preserved. Local verification: 90 tests and 19 browser checks; all 80 sample logins plus the owner were verified online.
 
 For step-by-step commands, sample inputs, database choices and deployment settings, see the [complete Taglish local setup, testing and deployment guide](LOCAL_SETUP_AND_DEPLOYMENT.md).
 
@@ -10,7 +10,7 @@ For step-by-step commands, sample inputs, database choices and deployment settin
 
 **Live system: [elec4-cs21-cooperative-loan.vercel.app](https://elec4-cs21-cooperative-loan.vercel.app)** — deployed on 6 December 2026. Local preview: <http://127.0.0.1:5001>. Project repository: [leejitromero/elec4-cs21-cooperative-loan](https://github.com/leejitromero/elec4-cs21-cooperative-loan). Repository owner: [leejitromero](https://github.com/leejitromero).
 
-Fresh local startup creates one administrator and no operational records. The pre-upgrade live deployment contains the explicitly requested fictional presentation dataset: 20 sample admins plus the preserved owner admin, 20 members, 20 loans and 20+ records in every main table. Login and approval remain manual; restarting never reloads samples. Genuine team contributions, peer review and a configured Xendit sandbox demonstration remain outstanding. See [DEPLOYMENT.md](DEPLOYMENT.md) and section 17.
+Fresh local startup creates one Administrator and no operational records. The live system has 81 accounts: the preserved owner plus 20 sample Administrators, 20 Bookkeepers, 20 Loan Officers and 20 Members. Login and application review remain manual, and samples are never reloaded on restart. Actual Xendit sandbox proof and genuine member review/contributions remain separate submission tasks. See DEPLOYMENT.md and section 17.
 
 New user? Start with the [complete user guide](USER_GUIDE.md) for login accounts, password location, sign out, and every officer/member workflow.
 
@@ -314,7 +314,7 @@ python -m scripts.preflight --presentation
 | payment_requests | 0 | 20 SIMULATED rows; never provider proof |
 | pipeline_records, pipeline_runs | 0 each | 20 each, from actual fixture processing |
 
-**Historical hosted dataset, verified 6 December 2026 (before the four-role upgrade):** 21 admins (original owner + 20 sample officers), 20 member logins, 20 member profiles, 20 capital entries, 27 applications (20 approved, 5 pending, 2 rejected), 20 loans, 20 payments, 20 SIMULATED checkout requests, 20 pipeline records and 20 real pipeline runs. The provider fixtures are not Xendit confirmations. The initial sample load preserved original records and the owner password hash; a private pre-load backup is under ignored `instance/backups/`.
+**Hosted verification, 9 December 2026:** 21 Administrators including the owner, 20 Bookkeepers, 20 Loan Officers and 20 Members; at least 20 records in every main table. Current verified row counts are recorded in docs/role-release-results.json; user activity may increase them. Every original account ID/password hash and financial record was retained. Authenticated application review that occurred during maintenance was preserved, not overwritten from the old backup. SIMULATED checkout rows remain fixtures, not actual Xendit provider proof.
 
 Hosted sample emails: `officer01@coop.example` through `officer20@coop.example`, and `member01@coop.example` through `member20@coop.example`. Current presentation passwords are in private `Downloads/CoopLedger_Sample_Accounts.txt` and ignored `instance/hosted-sample-credentials.txt`; never commit them. The existing owner account is now personalized as Jit Lee S. Romero, separate from the 20 fictional officers. Current login details are in private `Downloads/admin-credentials.txt`. Sample members/officers use realistic fictional full names; display names and requested passwords were updated without changing ledger history. Simple presentation passwords are not built-in source defaults.
 
@@ -406,3 +406,5 @@ AI-assisted code must be reviewed, understood and explained by the group. This R
 | Cristopher T. Domantay | Not yet supplied | Confirm individual feature ownership and own GitHub contributions before defense. |
 
 The guide allows at most three members. The first repository upload is a current snapshot of this AI-assisted local build, not evidence of weeks of individual work. Each actual member must contribute their own real work, use their own account and have PRs reviewed by another member. Do not backdate commits or manufacture contributor history. Update this table with actual feature ownership before submission.
+
+Live role evidence: [release results](docs/role-release-results.json), [hosted login/permission checks](docs/hosted-role-results.json), [preservation audit](docs/role-preservation-results.json). The feature branch is deployed by the owner-approved CLI release; merge into main still requires genuine teammate review before using main for future automatic deployments.
