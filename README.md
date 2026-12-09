@@ -399,12 +399,14 @@ AI-assisted code must be reviewed, understood and explained by the group. This R
 
 ## 17. Contributors
 
-| Full name | GitHub | Actual contribution |
+| Full name | GitHub | Contribution visible in repository history |
 |---|---|---|
-| Jit Lee S. Romero | [leejitromero](https://github.com/leejitromero) | Repository owner and project maintainer; AI assistance disclosed in section 16. Confirm personally reviewed/authored feature ownership before defense. |
-| Kentwinsley R. Maravilla | Not yet supplied | Confirm individual feature ownership and own GitHub contributions before defense. |
-| Cristopher T. Domantay | Not yet supplied | Confirm individual feature ownership and own GitHub contributions before defense. |
+| Jit Lee S. Romero | [leejitromero](https://github.com/leejitromero) | Repository owner and maintainer; imported the AI-assisted application and integrated the role upgrade. AI assistance is disclosed in section 16. |
+| Kentwinsley R. Maravilla | [KentWinsley](https://github.com/KentWinsley) | README contribution, [Function system testing](https://github.com/leejitromero/elec4-cs21-cooperative-loan/commit/674a913e1e44e9b998760c164b1211d3b65e9d0e). |
+| Cristopher T. Domantay | [Crstphrsnn](https://github.com/Crstphrsnn) | README contribution, [System Quality Assurance](https://github.com/leejitromero/elec4-cs21-cooperative-loan/commit/2dee73933ea6ed3e1ad9ffbfad413fb475060675). |
 
-The guide allows at most three members. The first repository upload is a current snapshot of this AI-assisted local build, not evidence of weeks of individual work. Each actual member must contribute their own real work, use their own account and have PRs reviewed by another member. Do not backdate commits or manufacture contributor history. Update this table with actual feature ownership before submission.
+The owner confirmed the account-to-name mapping on 9 December 2026. All three accounts appear in the public contributors list. The two teammate commits modify README; their commit titles alone do not establish implementation or test-code ownership. Each member should explain and demonstrate their own actual work, using their own account for further contributions and reviews. Preserve AI disclosure and genuine authorship.
 
-Live role evidence: [release results](docs/role-release-results.json), [hosted login/permission checks](docs/hosted-role-results.json), [preservation audit](docs/role-preservation-results.json). The feature branch is deployed by the owner-approved CLI release; merge into main still requires genuine teammate review before using main for future automatic deployments.
+The role upgrade and teammate documentation commits are integrated in [PR #2](https://github.com/leejitromero/elec4-cs21-cooperative-loan/pull/2). A genuine teammate review is still required before merge. Follow the review checklist and timed defense rehearsal in [the complete guide](LOCAL_SETUP_AND_DEPLOYMENT.md#19-final-submission-and-team-review).
+
+Live role evidence: [release results](docs/role-release-results.json), [hosted login/permission checks](docs/hosted-role-results.json), [preservation audit](docs/role-preservation-results.json). The owner-approved CLI release is live; main will receive the updated roles after review and merge.

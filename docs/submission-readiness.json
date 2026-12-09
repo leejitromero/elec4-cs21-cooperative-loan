@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-09",
+  "contributors": [
+    {
+      "full_name": "Jit Lee S. Romero",
+      "github": "leejitromero"
+    },
+    {
+      "full_name": "Kentwinsley R. Maravilla",
+      "github": "KentWinsley",
+      "visible_commit": "674a913e1e44e9b998760c164b1211d3b65e9d0e",
+      "changed_files": [
+        "README.md"
+      ]
+    },
+    {
+      "full_name": "Cristopher T. Domantay",
+      "github": "Crstphrsnn",
+      "visible_commit": "2dee73933ea6ed3e1ad9ffbfad413fb475060675",
+      "changed_files": [
+        "README.md"
+      ]
+    }
+  ],
+  "mapping_confirmed_by_owner": true,
+  "review_pr": 2,
+  "reviews_observed": 0,
+  "actual_sandbox_transaction": false,
+  "xendit_production_variables_present": false,
+  "remaining_human_actions": [
+    "Create Xendit test account and privately configure test keys",
+    "Complete and capture actual provider success/failure/cancel outcomes",
+    "Independent teammate review of PR #2 before merge",
+    "Instructor class-sheet link and shared oral rehearsal"
+  ],
+  "scope": "Observed GitHub history and Vercel environment names; no secrets exported and no payment made."
+}

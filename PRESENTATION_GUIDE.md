@@ -716,3 +716,8 @@ Academic fixed-contract model with no fees/rebate/restructuring, full reversal/a
 Rehearse using four separate logins: Administrator creates staff → Bookkeeper registers member and capital → Member submits Pending → Loan Officer approves → Bookkeeper posts payment → Member verifies own balance → staff checks delinquency/CSV → sign out. Tests exercise forbidden operations directly, so hiding a button is not the security boundary.
 
 Updated hosted-role evidence verifies all four roles. The owner approved maintenance; cloud rollback rehearsal and private-copy migration both passed before the schema upgrade. All 80 sample logins plus the owner were verified after deployment. A role label or 20 sample records alone does not demonstrate working permission separation.
+
+
+### Final rehearsal and remaining account steps
+
+Use section 19 of `LOCAL_SETUP_AND_DEPLOYMENT.md` for the ten-minute Taglish defense, exact fresh-clone commands and genuine PR #2 review steps. Section 14 now includes first-time Xendit signup, private Vercel test-key setup and a five-scenario evidence table. All three GitHub accounts are confirmed; Kent and Cristopher's visible commits are README changes. Explain actual personal work accurately. A real teammate review and actual sandbox outcomes remain required.

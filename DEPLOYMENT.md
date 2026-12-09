@@ -132,3 +132,10 @@ Completed on 9 December 2026 with explicit owner approval: verified private back
 Local sample data requires 80 users (20 per role); the existing hosted owner makes the hosted total 81. Normal fresh local work remains empty except for one Administrator; explicit sample scripts are the only sample-loading path.
 
 Hosted checks passed all 80 sample logins plus the owner, per-role page/authorization/logout checks, and actual Chrome layouts at 390/768/1280px. Main remains unchanged pending real teammate review; this production release uses the verified feature commit. Production environment values and owner password were retained.
+
+
+### Final handoff: account configuration and review
+
+On 9 December 2026, Vercel Production has no XENDIT_SECRET_KEY or XENDIT_CALLBACK_TOKEN. The owner does not yet have a Xendit account. Follow section 14 of LOCAL_SETUP_AND_DEPLOYMENT.md for signup, test mode, private environment variables, Payment Session callbacks and success/failure/cancel proof. No sandbox transaction is claimed.
+
+All three group GitHub accounts now appear as contributors. PR #2 integrates the role update and the two teammate README commits; genuine independent review is pending. Review and merge PR #2 before using main for a new Production deployment. Follow section 19 of the complete guide for the clone/test/review sequence. Never deploy an old main snapshot over the verified roles release accidentally.

@@ -522,6 +522,35 @@ Retain proof of the app's test button, hosted provider page, completed test resu
 
 Official references: [Create a Payment Session](https://docs.xendit.co/apidocs/create-session) and [Webhook handling](https://docs.xendit.co/docs/handling-webhooks). The provider's documentation describes server-created sessions and asynchronous webhook outcomes. Core manual loan payments work without Xendit configured, but the course's CS-21 sandbox demonstration remains a separate requirement.
 
+### First-time Xendit account setup (Taglish)
+
+**Status checked 9 December 2026:** wala pang Xendit account ang owner, at wala pang `XENDIT_SECRET_KEY` / `XENDIT_CALLBACK_TOKEN` sa Vercel Production. Walang provider payment proof pa. Existing manual payments continue to work.
+
+1. Open [Xendit Dashboard](https://dashboard.xendit.co), choose **Sign up / Create account**, and use your own email. Complete email verification and answer account details truthfully. Account owner ang gagawa ng signup and any required terms/verification. If onboarding asks for business details you do not have, ask Xendit about an academic sandbox; do not invent a business or submit someone else's ID.
+2. Once dashboard access is available, select **Test mode**. Availability can depend on region/account and payment method. Do not switch to Live or deposit money for this school test.
+3. Go to **Settings → Developers → API Keys**, create a **test secret key** with only the needed payment read/write permissions. The app requires the `xnd_development_` prefix. Use the secret key, not the public key.
+4. Go to **Settings → Webhooks** and copy the private verification token. Configure **Payment Session – Completed** and **Payment Session – Expired** callbacks to the HTTPS endpoint above. Select the Payment Session product, not an unrelated Payment Link or payment-request webhook.
+5. Open [the Coop Ledger Vercel project](https://vercel.com/leejit-romero-s-projects/elec4-cs21-cooperative-loan), then **Settings → Environment Variables**. Add `XENDIT_SECRET_KEY` and `XENDIT_CALLBACK_TOKEN` for **Production**, mark sensitive where supported, and retain the existing `LIVE_URL`. Keep all Turso, owner and Flask values unchanged. Never paste secret values in chat, screenshots, GitHub or a submission ZIP.
+6. Redeploy the intended reviewed source. Since main does not yet contain the roles update, do not redeploy an old main snapshot accidentally. Either finish PR #2 review/merge first or deploy the exact verified feature commit with the existing CLI process.
+7. The provider's **Test & Save** sample notification checks delivery only. An unregistered/sample session may return 400/404 because our app expects a real session created by this app. That is not payment proof. Use an actual app-created test session to check real callback delivery; never weaken verification just to accept a sample payload.
+8. When setup is ready, say **“Xendit Test account ready; keys saved privately.”** No key values are needed in chat. We can then verify the actual provider connection and capture the outcomes below.
+
+Official setup: [pre-integration checklist](https://docs.xendit.co/docs/payments-integration-setup). Provider-hosted checkout and asynchronous results: [Payment Sessions](https://docs.xendit.co/apidocs/create-session). Test instruments must come from the current official instructions for the enabled channel.
+
+### Required sandbox evidence checklist
+
+Use fictional presentation records and a private backup before a positive test that will add a ledger payment. Record the loan ID, starting balance, provider session/reference, test amount, time and ending balance. Screenshots must hide secrets and unrelated personal data.
+
+| Actual scenario | Expected result and evidence | Current status |
+|---|---|---|
+| Successful TEST payment | Provider COMPLETED; one `xendit_test` payment; ending balance = starting balance − verified amount | Waiting for account/test keys |
+| Failed TEST attempt | Provider shows declined/failed attempt; no completed-session credit, ledger unchanged | Waiting for enabled channel's official failure instrument |
+| Cancelled checkout | No new payment. Closing the page alone may leave session ACTIVE; verify provider status and wait for confirmed cancellation/expiry before retry/manual posting | Waiting for actual provider session |
+| Duplicate delivery / repeated verification | Same successful session still produces exactly one payment | Waiting for successful session |
+| Invalid callback token | App rejects callback, no ledger credit; mocked automated coverage already exists | Automated coverage passed; actual sandbox check pending |
+
+A failed attempt can leave its session ACTIVE for another attempt; do not invent a FAILED session state. Save the provider attempt result plus unchanged ledger. A generic dashboard sample, a seeded SIMULATED row, or a mocked test is not an actual transaction.
+
 ## 15. Troubleshooting: symptom → action
 
 | Symptom | What to check / do |
@@ -571,7 +600,7 @@ Official references: [Create a Payment Session](https://docs.xendit.co/apidocs/c
 | Anonymous live `/api/loans` | HTTP 401, as expected |
 | Exact schedule API example in section 9 | HTTP 200; PHP 1,000 monthly and 12 schedule rows |
 | Fresh holiday service lookup | LIVE provider response; 18 PH holiday rows for 2026 |
-| Public GitHub contribution / PR check | Contributors include `leejitromero` and `KentWinsley`; PR #1 is open and unmerged |
+| Public GitHub contribution / PR check | Contributors: `leejitromero`, `KentWinsley`, `Crstphrsnn`; role upgrade is in PR #2, awaiting genuine teammate review |
 
 These checks cover local behavior and public hosted reachability. They do not establish a new authenticated live financial audit, a new cloud backup, a completed payment at Xendit, or genuine teammate contribution history. Current role evidence is in `docs/hosted-role-results.json`, `docs/role-preservation-results.json` and `docs/role-release-results.json`; earlier hosted-workflow evidence is retained in `docs/deployment-results.json`.
 
@@ -579,7 +608,7 @@ These checks cover local behavior and public hosted reachability. They do not es
 
 - Complete a real Xendit **sandbox** transaction and capture provider-to-ledger proof.
 - The live role/table minimums passed; recheck before presentation if data is intentionally changed.
-- Verify all three members have authentic contributions and reviews from their own accounts. The public contributors list currently shows `leejitromero` and `KentWinsley`; Cristopher's contribution was not visible in that check. PR #1 still needs genuine review/merge as appropriate.
+- All three accounts now appear as contributors. Kent and Cristopher have README commits; document actual feature/test ownership accurately. Have a teammate review PR #2 from their own account, then merge when checks pass. Contributor presence alone does not establish the full individual-work requirement.
 - Confirm the intended reviewed source is merged/deployed and the instructor can open the live URL.
 - Rehearse the complete flow, external API source, tests, pipeline, architecture and before/after comparison. Every member should be able to explain the whole system.
 
@@ -623,3 +652,60 @@ See DEPLOYMENT.md's four-role maintenance section for the backup, explicit migra
 ### Completed live release evidence
 
 The four-role upgrade is live and verified on 9 December 2026. Production counts: 21 Administrator, 20 Bookkeeper, 20 Loan Officer and 20 Member. All 80 sample logins plus the owner passed. Actual Chrome checks passed every role at 390/768/1280px with no JavaScript or server errors. Existing owner credentials and original financial rows were preserved; authenticated reviews/payments made during maintenance remain saved. The private online account file is `Downloads/CoopLedger_Sample_Accounts.txt`. Real Xendit sandbox transaction proof and genuine peer review/contributor history remain separate tasks.
+
+## 19. Final submission and team review
+
+### Genuine review of PR #2
+
+1. Kent or Cristopher signs in to their **own** GitHub account and opens [PR #2](https://github.com/leejitromero/elec4-cs21-cooperative-loan/pull/2).
+2. Read the description and **Files changed**. Confirm role permissions in `loan_app/auth.py`, approval/payment route checks, preservation migration and tests. Read the AI disclosure and correct contributor names.
+3. Clone the PR branch using the commands below; run the tests and try the assigned flow. Report what was actually checked. A suggested review statement is: “Reviewed [files]; ran [commands/results]; tried [workflow]; findings: [actual findings].” Replace every bracket with real observations.
+4. Use **Review changes → Approve** only when satisfied; otherwise request the specific fix. A PR author cannot supply the required independent review for their own PR. Do not share logins or manufacture reviews.
+5. The owner checks both Python CI jobs, resolves review findings and merges PR #2. Confirm Vercel deploys the merged main revision and `/health` is healthy. Do not force push main or reset the production database.
+6. PR #1 predates the integrated roles work. Compare it with the merged main before closing it as superseded; do not merge an obsolete branch blindly.
+
+### Fresh clone commands for teammates
+
+Choose a new local folder once. The feature branch is needed until PR #2 is merged; afterward normal main is sufficient. These commands create a private local SQLite database, never connect to the hosted ledger, and do not copy anyone's credentials.
+
+```powershell
+git clone --branch fix/separate-cooperative-roles https://github.com/leejitromero/elec4-cs21-cooperative-loan.git CoopLedger-Practice
+cd CoopLedger-Practice
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest==9.2.0
+$env:APP_ENV='development'
+$env:COOKIE_SECURE='false'
+$env:VERCEL=''
+$env:TURSO_DATABASE_URL=''
+$env:TURSO_AUTH_TOKEN=''
+$env:XENDIT_SECRET_KEY=''
+$env:XENDIT_CALLBACK_TOKEN=''
+$env:DATABASE_PATH=''
+$env:ADMIN_EMAIL=''
+$env:ADMIN_PASSWORD=''
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.preflight
+.\.venv\Scripts\python.exe -m scripts.seed --samples
+.\.venv\Scripts\python.exe -m scripts.preflight --presentation
+$env:DATABASE_PATH=(Join-Path (Get-Location) 'instance\presentation.db')
+.\.venv\Scripts\python.exe app.py
+```
+
+Open `http://127.0.0.1:5001`. Local sample logins: `admin@coop.demo`, `bookkeeper1@coop.demo`, `loan_officer1@coop.demo`, `member1@coop.demo`. Passwords are in local `instance/presentation-credentials.txt`: line 1 Admin/Loan Officer, line 2 Member, line 3 Bookkeeper. These are distinct from online sample passwords. Stop with **Ctrl+C**. Follow section 9 for the full pipeline/comparison/WSGI checks and optional browser setup.
+
+### Ten-minute live defense practice
+
+| Time | Presenter / action | What to explain |
+|---|---|---|
+| 0–1 minute | Jit: problem, intended users, role overview | Human review prevents automatic loan approval; bookkeeper handles money posting |
+| 1–3 minutes | Kent: Bookkeeper registers fictional member, capital; Member submits application | Phone validation; capital is separate; Pending has no approved loan |
+| 3–5 minutes | Cristopher: Loan Officer reviews and approves | Configurable rate/term; human decision; schedule generated after approval |
+| 5–6 minutes | Kent: Bookkeeper posts PHP 1,000 against PHP 12,000 / 0% / 12 months | PHP 1,000 installment; balance becomes PHP 11,000; no duplicate reference |
+| 6–7 minutes | Cristopher: Member own ledger; staff delinquency report/CSV | Member cannot access another account; report uses its as-of date |
+| 7–9 minutes | Jit: pipeline logs, holiday source, architecture, AI before/after, tests | Explain actual Python functions/classes, errors/file I/O and honest source labels |
+| 9–10 minutes | All: sandbox outcome and questions; sign out | Show actual provider proof when available; each member explains their actual work |
+
+These are proposed presentation speaking assignments, not claims of who authored code. Practice in local presentation data first; do not repeatedly add financial records online merely to rehearse. Save screenshots/results actually obtained. Each member must answer the role/security, balance, database, API and AI-assistance questions in `PRESENTATION_GUIDE.md`.
+
+Before submission: fill the instructor's class-sheet/repository link, obtain the genuine peer review, finish real sandbox outcomes, and rehearse together. Automated checks cannot certify that the three presenters understand the system.
