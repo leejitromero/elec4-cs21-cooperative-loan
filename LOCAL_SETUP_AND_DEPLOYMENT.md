@@ -524,7 +524,7 @@ Official references: [Create a Payment Session](https://docs.xendit.co/apidocs/c
 
 ### First-time Xendit account setup (Taglish)
 
-**Status checked 9 December 2026:** wala pang Xendit account ang owner, at wala pang `XENDIT_SECRET_KEY` / `XENDIT_CALLBACK_TOKEN` sa Vercel Production. Walang provider payment proof pa. Existing manual payments continue to work.
+**Status checked 9 December 2026:** may Xendit Test account na ang owner. Configured na ang private test key/token sa Vercel at verified ang actual API checkout creation/status lookup (ACTIVE, uncompleted). Webhook URL saving and actual sandbox payment outcome proof remain to be completed. Existing manual payments continue to work.
 
 1. Open [Xendit Dashboard](https://dashboard.xendit.co), choose **Sign up / Create account**, and use your own email. Complete email verification and answer account details truthfully. Account owner ang gagawa ng signup and any required terms/verification. If onboarding asks for business details you do not have, ask Xendit about an academic sandbox; do not invent a business or submit someone else's ID.
 2. Once dashboard access is available, select **Test mode**. Availability can depend on region/account and payment method. Do not switch to Live or deposit money for this school test.
@@ -532,7 +532,7 @@ Official references: [Create a Payment Session](https://docs.xendit.co/apidocs/c
 4. Go to **Settings → Webhooks** and copy the private verification token. Configure **Payment Session – Completed** and **Payment Session – Expired** callbacks to the HTTPS endpoint above. Select the Payment Session product, not an unrelated Payment Link or payment-request webhook.
 5. Open [the Coop Ledger Vercel project](https://vercel.com/leejit-romero-s-projects/elec4-cs21-cooperative-loan), then **Settings → Environment Variables**. Add `XENDIT_SECRET_KEY` and `XENDIT_CALLBACK_TOKEN` for **Production**, mark sensitive where supported, and retain the existing `LIVE_URL`. Keep all Turso, owner and Flask values unchanged. Never paste secret values in chat, screenshots, GitHub or a submission ZIP.
 6. Redeploy the intended reviewed source. Since main does not yet contain the roles update, do not redeploy an old main snapshot accidentally. Either finish PR #2 review/merge first or deploy the exact verified feature commit with the existing CLI process.
-7. The provider's **Test & Save** sample notification checks delivery only. An unregistered/sample session may return 400/404 because our app expects a real session created by this app. That is not payment proof. Use an actual app-created test session to check real callback delivery; never weaken verification just to accept a sample payload.
+7. The provider's **Test & Save** sample notification checks delivery only. With the correct callback token, the dashboard's unregistered sample is acknowledged with HTTP 200 and `ignored: true`; no payment or checkout record is created. The receiver accepts both the dashboard's legacy `data.id` and the current API's `data.payment_session_id`, rejecting conflicting identifiers. Registered checkouts still require an independent provider status/detail verification before any credit. A delivery success is not payment proof.
 8. When setup is ready, say **“Xendit Test account ready; keys saved privately.”** No key values are needed in chat. We can then verify the actual provider connection and capture the outcomes below.
 
 Official setup: [pre-integration checklist](https://docs.xendit.co/docs/payments-integration-setup). Provider-hosted checkout and asynchronous results: [Payment Sessions](https://docs.xendit.co/apidocs/create-session). Test instruments must come from the current official instructions for the enabled channel.
@@ -717,3 +717,10 @@ Open `http://127.0.0.1:5001`. Local sample logins: `admin@coop.demo`, `bookkeepe
 These are proposed presentation speaking assignments, not claims of who authored code. Practice in local presentation data first; do not repeatedly add financial records online merely to rehearse. Save screenshots/results actually obtained. Each member must answer the role/security, balance, database, API and AI-assistance questions in `PRESENTATION_GUIDE.md`.
 
 Before submission: fill the instructor's class-sheet/repository link, obtain the genuine peer review, finish real sandbox outcomes, and rehearse together. Automated checks cannot certify that the three presenters understand the system.
+
+
+### Xendit dashboard compatibility update - 9 December 2026
+
+The Xendit test secret and webhook token are now configured as private Vercel Production Secrets. The user keeps the private local input file in Downloads/CoopLedger_Xendit_Test.env; Xendit values are blank in the project .env in OneDrive. No secret is committed or packaged. The dashboard delivery test uses a legacy session identifier field, so the receiver accepts both identifier forms and acknowledges unregistered authenticated samples without creating ledger entries. Actual provider payment completion proof remains pending. The Test and save button verifies delivery only; follow it with real app-created sandbox success, failed-attempt and cancellation tests.
+
+Latest callback regression: **93 unittest tests and 93 pytest tests, including 77 subtests, passed**. An actual Xendit API probe created one uncompleted PHP 1,000 TEST checkout and independently confirmed ACTIVE; no production financial record was written. This validates connectivity, not a successful payment. See docs/xendit-webhook-results.json.

@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-12-09",
+  "status": "PASS",
+  "tests": 93,
+  "checks": [
+    {
+      "check": "webhook regression",
+      "exit_code": 0,
+      "seconds": 4.72,
+      "output_tail": "ey_rejected (tests.test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok\ntest_payment_verification_timeout_retriable (tests.test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok\ntest_unregistered_dashboard_probe_is_acknowledged_without_credit (tests.test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (tests.test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 3.701s\n\nOK\n"
+    },
+    {
+      "check": "unittest",
+      "exit_code": 0,
+      "seconds": 33.34,
+      "output_tail": "onfiguration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok\ntest_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok\ntest_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok\ntest_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok\n\n----------------------------------------------------------------------\nRan 93 tests in 32.668s\n\nOK\n"
+    },
+    {
+      "check": "pytest",
+      "exit_code": 0,
+      "seconds": 34.1,
+      "output_tail": "\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  C:\\Users\\leeji\\OneDrive\\Desktop\\ELEC-3_4-FINAL-CASE\\elec4-cs21\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path C:\\Users\\leeji\\OneDrive\\Desktop\\ELEC-3_4-FINAL-CASE\\elec4-cs21\\.pytest_cache\\v\\cache\\nodeids: [Errno 13] Permission denied: 'C:\\\\Users\\\\leeji\\\\OneDrive\\\\Desktop\\\\ELEC-3_4-FINAL-CASE\\\\elec4-cs21\\\\.pytest_cache\\\\v\\\\cache\\\\nodeids'\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n93 passed, 1 warning, 77 subtests passed in 33.31s\n"
+    }
+  ],
+  "scope": "Isolated local SQLite regression checks. External requests are mocked; no actual provider payment claimed.",
+  "supported_identifiers": [
+    "data.payment_session_id",
+    "data.id"
+  ],
+  "unregistered_authenticated_notifications": "Acknowledged and ignored without any financial writes",
+  "registered_notifications": "Callback token plus independent provider reference/amount/currency/country/status verification; idempotent credit",
+  "secrets_in_repository": false,
+  "official_webhook_reference": "https://docs.xendit.co/apidocs/webhook-notification-sent-defined-webhook-url-updates-payment-session",
+  "actual_provider_api_check": {
+    "actual_provider_api": "PASS",
+    "test_mode": true,
+    "session_created": true,
+    "provider_status": "ACTIVE",
+    "amount": 1000,
+    "currency": "PHP",
+    "provider_session_id": "ps-6b195f9ec2f27796269aac6e",
+    "reference": "COOP-CONFIG-c181941ec52b4955bce9",
+    "provider_payment_completed": false,
+    "production_financial_records_written": false,
+    "scope": "One uncompleted Xendit TEST checkout for configuration verification only. It is not registered to a live loan and must not be used as payment proof."
+  }
+}

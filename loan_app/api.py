@@ -359,13 +359,20 @@ def webhook():
     data = event.get('data')
     if not isinstance(data, dict):
         raise ValidationError('Webhook requires a data object.')
-    provider_id = data.get('payment_session_id')
+    # The dashboard's legacy test payload uses id; current API events use payment_session_id.
+    provider_id = data.get('payment_session_id') or data.get('id')
+    if (data.get('payment_session_id') is not None and data.get('id') is not None
+            and data['payment_session_id'] != data['id']):
+        raise ValidationError('Webhook session identifiers do not match.')
     if not PaymentService.valid_session_id(provider_id):
-        raise ValidationError('Webhook requires payment_session_id.')
+        raise ValidationError('Webhook requires a valid payment session identifier.')
     with connect() as db:
         pending = db.execute('SELECT * FROM payment_requests WHERE provider_id=?', (provider_id,)).fetchone()
     if pending is None:
-        abort(404, 'Unknown test payment session.')
+        # Dashboard delivery probes and other integrations have no local checkout.
+        # Acknowledge receipt only: never create requests or credit an unknown session.
+        current_app.logger.info('Ignored Xendit notification for an unregistered test session.')
+        return jsonify(ok=True, ignored=True, reason='unregistered_session')
     if event.get('event') not in {'payment_session.completed', 'payment_session.expired', 'payment_session.canceled'}:
         return jsonify(ok=True, ignored=True)
     status = PaymentService().verify_session(provider_id, pending['reference'], money(pending['amount']))

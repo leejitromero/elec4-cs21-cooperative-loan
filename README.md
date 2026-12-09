@@ -345,7 +345,7 @@ python -m scripts.smoke_server
 python -m pytest -q
 ```
 
-The updated runtime passed **90 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
+The updated runtime passed **93 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
 
 The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
 
@@ -362,6 +362,8 @@ The browser checker starts with one admin and zero preloaded records, exercises 
 
 Fresh GitHub clone verification also passed in a new temporary Python environment: 90 unittest and 90 pytest tests, dependency check, build, comparison, pipeline, both preflights and actual Waitress localhost smoke. See [clean-clone-results.json](docs/clean-clone-results.json) for the tested revision and scope.
 
+The Xendit webhook accepts the current `data.payment_session_id` and the dashboard's legacy `data.id`, rejecting conflicting IDs. Authenticated unregistered delivery probes return `ignored: true` without creating a checkout/payment. Known sessions still require independent provider verification and remain idempotent. Dashboard delivery success is not a completed sandbox payment. See [webhook regression evidence](docs/xendit-webhook-results.json).
+
 ## 14. Deployment
 
 **Deployed:** [public HTTPS system](https://elec4-cs21-cooperative-loan.vercel.app), Python 3.14, Flask and Turso in Singapore. The [health endpoint](https://elec4-cs21-cooperative-loan.vercel.app/health) checks the actual database. Hosted presentation records were explicitly added after initial clean setup. The owner account was personalized and its password updated at the user's request; passwords remain outside Git and ZIP. Fresh ZIP installations generate a separate local password. Visible app branding is Coop Ledger, with the three supplied team names in the footer; course labels remain in submission documentation.
@@ -370,7 +372,7 @@ The dedicated GitHub repository is connected to Vercel. `vercel.json` selects Fl
 
 Actual hosted browser checks passed original admin and sample officer/member login, logout, role isolation, populated dashboard, pending requests, delinquency/CSV and responsive layouts at 320, 390, 768 and 1440 pixels, with no JavaScript exceptions or server 5xx responses. Live evidence: [login](loan_app/static/evidence/live-login.png), [desktop](loan_app/static/evidence/live-desktop.png), [phone](loan_app/static/evidence/live-mobile.png). See [deployment evidence](docs/deployment-results.json) for the scope of hosted checks, isolated cloud integration and persistence verification.
 
-Follow [DEPLOYMENT.md](DEPLOYMENT.md) for maintenance and rollback. Vercel uses Hobby; Turso uses free Starter with overages disabled. Hosted sample quotas are met. Xendit credentials/provider proof, each member's authentic contributions and peer review, the class-sheet link and final rehearsal remain pending. Manual admin-posted payments work independently. [Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) for maintenance and rollback. Vercel uses Hobby; Turso uses free Starter with overages disabled. Hosted sample quotas are met. Xendit TEST credentials are configured privately on Vercel. Actual provider payment proof, each member's authentic contributions and peer review, the class-sheet link and final rehearsal remain pending. Manual admin-posted payments work independently. [Vercel Flask guide](https://vercel.com/docs/frameworks/backend/flask), [Python runtime](https://vercel.com/docs/functions/runtimes/python), [remote driver guidance](https://github.com/tursodatabase/turso-docs/blob/main/sdk/python/quickstart.mdx).
 
 ## 15. AI first pass versus engineered comparison
 
@@ -386,7 +388,7 @@ The exact short prompt and accepted baseline live in [ai-slop/PROMPT.md](ai-slop
 | Accessibility | Sparse labels and focus support | Labels, focus cues, skip link and live regions |
 | Responsiveness | Fixed desktop width | Responsive phone layout and contained table scrolling |
 | Performance | Static placeholder metrics | Database-backed metrics and cached holiday results |
-| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 90-test suite passes |
+| Tests | Same 8 tests: 3 pass, 4 fail, 1 error | Same 8 tests pass; full 93-test suite passes |
 | Documentation | No operational guide | 17-section README and saved evidence |
 
 Desktop: [before](loan_app/static/evidence/before-desktop.png) / [after](loan_app/static/evidence/after-desktop.png). Phone: [before](loan_app/static/evidence/before-mobile.png) / [after](loan_app/static/evidence/after-mobile.png). Feature: [before](loan_app/static/evidence/feature-before.png) / [after](loan_app/static/evidence/feature-after.png). View the side-by-side [/compare](http://127.0.0.1:5001/compare) page.

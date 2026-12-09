@@ -136,6 +136,11 @@ Hosted checks passed all 80 sample logins plus the owner, per-role page/authoriz
 
 ### Final handoff: account configuration and review
 
-On 9 December 2026, Vercel Production has no XENDIT_SECRET_KEY or XENDIT_CALLBACK_TOKEN. The owner does not yet have a Xendit account. Follow section 14 of LOCAL_SETUP_AND_DEPLOYMENT.md for signup, test mode, private environment variables, Payment Session callbacks and success/failure/cancel proof. No sandbox transaction is claimed.
+On 9 December 2026, the owner created a Xendit Test account and the two private TEST variables were configured on Vercel. An actual uncompleted checkout/status API probe passed. Follow section 14 of LOCAL_SETUP_AND_DEPLOYMENT.md to finish the Payment Session callbacks and actual success/failure/cancel proof. No completed provider payment is claimed.
 
 All three group GitHub accounts now appear as contributors. PR #2 integrates the role update and the two teammate README commits; genuine independent review is pending. Review and merge PR #2 before using main for a new Production deployment. Follow section 19 of the complete guide for the clone/test/review sequence. Never deploy an old main snapshot over the verified roles release accidentally.
+
+
+### Xendit TEST configuration and dashboard delivery
+
+Xendit test credentials are configured privately in the existing Coop Ledger Vercel Production environment. The private local input file is Downloads/CoopLedger_Xendit_Test.env. Do not put these credentials back into the OneDrive project or a source archive. The receiver supports the dashboard's legacy data.id and current data.payment_session_id, rejects conflicting identifiers, and acknowledges authenticated unregistered delivery probes with ignored=true without a payment. Known sessions still require independent Xendit verification before posting and remain idempotent. Save the same /xendit/webhook URL for Payment Session Completed and Expired. Actual sandbox payment outcome proof is still required.

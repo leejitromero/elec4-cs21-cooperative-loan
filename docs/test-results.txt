@@ -82,14 +82,17 @@ test_forbidden_mutations_do_not_change_ledger (test_roles.RoleTests.test_forbidd
 test_page_permissions_and_role_labels (test_roles.RoleTests.test_page_permissions_and_role_labels) ... ok
 test_checkout_database_amount_and_reuse (test_services.IntegrationTests.test_checkout_database_amount_and_reuse) ... ok
 test_checkout_failure_no_ledger_write (test_services.IntegrationTests.test_checkout_failure_no_ledger_write) ... ok
+test_conflicting_or_invalid_webhook_identifiers_are_rejected (test_services.IntegrationTests.test_conflicting_or_invalid_webhook_identifiers_are_rejected) ... ok
+test_dashboard_id_requires_verified_completion_and_is_idempotent (test_services.IntegrationTests.test_dashboard_id_requires_verified_completion_and_is_idempotent) ... ok
 test_expired_canceled_unconfirmed_and_mismatch (test_services.IntegrationTests.test_expired_canceled_unconfirmed_and_mismatch) ... ok
 test_holidays_success_cache_and_adjustment (test_services.IntegrationTests.test_holidays_success_cache_and_adjustment) ... ok
 test_holidays_timeout_rate_limit_and_bad_payload (test_services.IntegrationTests.test_holidays_timeout_rate_limit_and_bad_payload) ... ok
 test_payment_configuration_and_live_key_rejected (test_services.IntegrationTests.test_payment_configuration_and_live_key_rejected) ... ok
 test_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok
+test_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
 
 ----------------------------------------------------------------------
-Ran 90 tests in 31.328s
+Ran 93 tests in 32.668s
 
 OK

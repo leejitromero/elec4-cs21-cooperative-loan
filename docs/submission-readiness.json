@@ -26,14 +26,17 @@
   "review_pr": 2,
   "reviews_observed": 0,
   "actual_sandbox_transaction": false,
-  "xendit_production_variables_present": false,
+  "xendit_production_variables_present": true,
   "remaining_human_actions": [
-    "Create Xendit test account and privately configure test keys",
+    "Save the Payment Session Completed/Expired webhook URLs in Xendit",
     "Complete and capture actual provider success/failure/cancel outcomes",
     "Independent teammate review of PR #2 before merge",
     "Instructor class-sheet link and shared oral rehearsal"
   ],
   "scope": "Observed GitHub history and Vercel environment names; no secrets exported and no payment made.",
   "fresh_clone_rehearsal": "PASS",
-  "clone_proof": "docs/clean-clone-results.json"
+  "clone_proof": "docs/clean-clone-results.json",
+  "xendit_account_created": true,
+  "provider_api_connectivity": "PASS - uncompleted TEST session ACTIVE",
+  "latest_automated_tests": 93
 }

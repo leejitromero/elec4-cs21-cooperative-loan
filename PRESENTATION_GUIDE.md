@@ -607,7 +607,7 @@ Five-second timeout plus labeled cache/calculated fallback; controlled error if 
 
 **Q47. Working na ba ang Xendit?**
 
-Implementation and mocked tests exist, actual configured sandbox execution/proof is pending. Manual posting works now. SIMULATED rows and mock success are not provider confirmation.
+Test credentials are configured privately on Vercel. Actual checkout creation/status lookup passed with an uncompleted ACTIVE test session; 93 automated tests passed. Actual successful/failed/cancelled payment outcome proof remains pending. Manual posting works now. SIMULATED rows, delivery tests and mock success are not completed provider payments.
 
 **Q48. Paano malalaman na totoong paid? Bakit hindi redirect?**
 
