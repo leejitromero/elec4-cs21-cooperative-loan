@@ -15,7 +15,7 @@ from .calculations import Loan, ValidationError, money, add_months
 from .db import connect
 from .domain import (account, portfolio, member_fields, loan_fields, record_payment, ConflictError, uncollected_schedule,
                      share_ledger, record_share, submit_application, review_application, application_list,
-                     report_date, delinquent_report)
+                     report_date, delinquent_report, post_once)
 from .services import HolidayService, PaymentService, PaymentServiceError
 from .clock import today
 from .payments import apply_verified_status
@@ -138,7 +138,7 @@ def loans():
     with connect() as db:
         if request.method == 'GET':
             rows = portfolio(db, g.user['member_id'] if g.user['role'] == 'member' else None)
-            return jsonify(data=[{k: v for k, v in r.items() if k not in {'schedule', 'payments'}} for r in rows])
+            return jsonify(data=[{k: v for k, v in r.items() if k not in {'schedule', 'payments', 'activity'}} for r in rows])
         db.execute('BEGIN IMMEDIATE')
         application_id = submit_application(db, body(), g.user['id'])
         reviewed = review_application(db, application_id, {'decision': 'approved'}, g.user['id'])
@@ -159,7 +159,9 @@ def shares(member_id):
             abort(404, 'Member not found.')
         if request.method == 'GET':
             return jsonify(ledger)
-        return jsonify(record_share(db, member_id, body(), g.user['id'])), 201
+        data = body()
+        return jsonify(post_once(db, g.user['id'], 'share', member_id, data,
+                                 lambda: record_share(db, member_id, data, g.user['id']))), 201
 
 
 @api.route('/api/loan-applications', methods=['GET', 'POST'])
@@ -244,7 +246,9 @@ def payments(loan_id):
             return jsonify(data=existing['payments'])
         if not can('post_payments'):
             abort(403, 'Only the bookkeeper or administrator may post manual ledger entries.')
-        return jsonify(record_payment(db, loan_id, body())), 201
+        data = body()
+        return jsonify(post_once(db, g.user['id'], 'payment', loan_id, data,
+                                 lambda: record_payment(db, loan_id, data))), 201
 
 
 @api.post('/api/schedule')

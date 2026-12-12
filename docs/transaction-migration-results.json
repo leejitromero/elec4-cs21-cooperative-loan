@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "databases": [
+    {
+      "source": "before-open-project-cooperative.db",
+      "existing_rows_unchanged": true,
+      "repeat_safe": true,
+      "integrity": "ok",
+      "users": 2,
+      "loans": 1,
+      "payments": 1
+    },
+    {
+      "source": "before-desktop-copy-presentation.db",
+      "existing_rows_unchanged": true,
+      "repeat_safe": true,
+      "integrity": "ok",
+      "users": 81,
+      "loans": 20,
+      "payments": 20
+    }
+  ]
+}

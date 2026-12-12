@@ -11,7 +11,7 @@ from config import BASE_DIR
 from .auth import signed, admin_only, owns, permission_required
 from .calculations import money
 from .db import connect
-from .domain import account, portfolio, share_ledger, application_list, report_date, delinquent_report
+from .domain import account, portfolio, share_ledger, application_list, report_date, delinquent_report, loan_activity
 from .clock import today
 
 web = Blueprint('web', __name__)
@@ -110,7 +110,9 @@ def loans():
         rows = [r for r in rows if search in f'{r["name"]} {r["member_no"]} LN-{r["id"]:04d} {r["purpose"]}'.lower()]
     if status in {'active', 'paid'}:
         rows = [r for r in rows if r['status'] == status]
-    return render_template('loans.html', loans=rows, search=search, status=status)
+    return render_template('loans.html', loans=rows, search=search, status=status,
+                           activity=loan_activity(rows),
+                           balance=float(sum((money(r['balance']) for r in rows), Decimal('0'))))
 
 
 @web.route('/loans/new')

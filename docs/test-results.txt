@@ -6,7 +6,7 @@ test_duplicates_invalid_member_and_not_found (test_api.ApiTests.test_duplicates_
 test_json_contract_and_schedule (test_api.ApiTests.test_json_contract_and_schedule) ... ok
 test_loan_create_edit_delete (test_api.ApiTests.test_loan_create_edit_delete) ... ok
 test_login_wrong_password_and_member_scope (test_api.ApiTests.test_login_wrong_password_and_member_scope) ... ok
-test_payment_validation_duplicate_full_settlement (test_api.ApiTests.test_payment_validation_duplicate_full_settlement) ... ok
+test_payment_validation_idempotent_retry_full_settlement (test_api.ApiTests.test_payment_validation_idempotent_retry_full_settlement) ... ok
 test_pipeline_endpoints (test_api.ApiTests.test_pipeline_endpoints) ... ok
 test_seed_counts_idempotent_and_hashed (test_api.ApiTests.test_seed_counts_idempotent_and_hashed) ... ok
 test_server_loan_validation (test_api.ApiTests.test_server_loan_validation) ... ok
@@ -92,8 +92,19 @@ test_payment_configuration_and_live_key_rejected (test_services.IntegrationTests
 test_payment_verification_timeout_retriable (test_services.IntegrationTests.test_payment_verification_timeout_retriable) ... ok
 test_unregistered_dashboard_probe_is_acknowledged_without_credit (test_services.IntegrationTests.test_unregistered_dashboard_probe_is_acknowledged_without_credit) ... ok
 test_webhook_verified_success_and_duplicate (test_services.IntegrationTests.test_webhook_verified_success_and_duplicate) ... ok
+test_backdated_and_same_day_payments_have_deterministic_running_balances (test_transaction_activity.TransactionActivityTests.test_backdated_and_same_day_payments_have_deterministic_running_balances) ... ok
+test_changed_payload_or_loan_cannot_reuse_a_successful_submission (test_transaction_activity.TransactionActivityTests.test_changed_payload_or_loan_cannot_reuse_a_successful_submission) ... ok
+test_full_settlement_replay_does_not_overpay_or_change_the_reference (test_transaction_activity.TransactionActivityTests.test_full_settlement_replay_does_not_overpay_or_change_the_reference) ... ok
+test_invalid_submission_ids_and_failed_payments_leave_no_retry_record (test_transaction_activity.TransactionActivityTests.test_invalid_submission_ids_and_failed_payments_leave_no_retry_record) ... ok
+test_loan_plus_and_payment_minus_reconcile_with_existing_contract_balance (test_transaction_activity.TransactionActivityTests.test_loan_plus_and_payment_minus_reconcile_with_existing_contract_balance) ... ok
+test_manual_references_are_server_generated_even_if_client_supplies_one (test_transaction_activity.TransactionActivityTests.test_manual_references_are_server_generated_even_if_client_supplies_one) ... ok
+test_member_ui_is_scoped_and_shows_signed_amounts_without_reference_inputs (test_transaction_activity.TransactionActivityTests.test_member_ui_is_scoped_and_shows_signed_amounts_without_reference_inputs) ... ok
+test_portfolio_running_total_matches_account_totals_and_excludes_share_capital (test_transaction_activity.TransactionActivityTests.test_portfolio_running_total_matches_account_totals_and_excludes_share_capital) ... ok
+test_share_references_are_automatic_and_retries_do_not_duplicate_capital (test_transaction_activity.TransactionActivityTests.test_share_references_are_automatic_and_retries_do_not_duplicate_capital) ... ok
+test_simultaneous_retry_posts_one_payment_and_returns_the_same_receipt (test_transaction_activity.TransactionActivityTests.test_simultaneous_retry_posts_one_payment_and_returns_the_same_receipt) ... ok
+test_submission_is_actor_bound_and_cannot_cross_posting_types (test_transaction_activity.TransactionActivityTests.test_submission_is_actor_bound_and_cannot_cross_posting_types) ... ok
 
 ----------------------------------------------------------------------
-Ran 94 tests in 32.027s
+Ran 105 tests in 59.791s
 
 OK

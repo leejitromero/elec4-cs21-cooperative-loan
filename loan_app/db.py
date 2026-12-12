@@ -125,6 +125,11 @@ def init_db():
           decision_note TEXT NOT NULL DEFAULT '', submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
           reviewed_at TEXT, loan_id INTEGER UNIQUE REFERENCES loans(id) ON DELETE SET NULL);
         CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS posting_submissions (
+          token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+          kind TEXT NOT NULL CHECK(kind IN ('payment','share')), resource_id INTEGER NOT NULL,
+          payload_hash TEXT NOT NULL, result_json TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
         CREATE INDEX IF NOT EXISTS shares_member ON share_entries(member_id);
         CREATE INDEX IF NOT EXISTS applications_member ON loan_applications(member_id);
         CREATE INDEX IF NOT EXISTS payments_loan ON payments(loan_id);

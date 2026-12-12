@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import sqlite3
 import tempfile
 import unittest
+import uuid
 
 import requests
 import turso_serverless
@@ -34,13 +35,14 @@ class CaseStudyTests(AppCase):
         member_id = self.new_member()
         path = f'/api/members/{member_id}/shares'
         before = self.client.get('/api/dashboard').json['paid']
-        entry = dict(amount=100, entry_type='contribution', posted_on=today().isoformat(), reference='SHARE-ONE')
+        entry = dict(amount=100, entry_type='contribution', posted_on=today().isoformat(), submission_id=str(uuid.uuid4()))
         self.assertEqual(self.mutate(path, entry).json['balance'], 100)
-        self.assertEqual(self.mutate(path, dict(entry, reference='SHARE-TWO', entry_type='withdrawal', amount=40)).json['balance'], 60)
+        self.assertEqual(self.mutate(path, dict(entry, submission_id=str(uuid.uuid4()), entry_type='withdrawal', amount=40)).json['balance'], 60)
         ledger = self.client.get(path).json
         self.assertEqual([row['running_balance'] for row in ledger['entries']], [100, 60])
         self.assertEqual(self.client.get('/api/dashboard').json['paid'], before)
-        self.assertEqual(self.mutate(path, entry).status_code, 409)
+        self.assertEqual(self.mutate(path, entry).status_code, 201)
+        self.assertEqual(len(self.client.get(path).json['entries']), 2)
         self.assertEqual(self.mutate(f'/api/members/{member_id}', method='DELETE').status_code, 409)
 
     def test_share_validation_and_historical_overdraw(self):

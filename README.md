@@ -191,9 +191,9 @@ Representative bodies:
 | PUT | `/api/loans/<id>` | Replace terms before payment/checkout; loan body | `200 {...}` or `409` | Admin / Loan Officer |
 | DELETE | `/api/loans/<id>` | Delete without history; none | `204` or `409` | Admin / Loan Officer |
 | GET | `/api/loans/<id>/payments` | Payment ledger; none | `200 {"data":[...]}` | Staff / owning member |
-| POST | `/api/loans/<id>/payments` | Manual entry; `{"amount":100,"paid_on":"2026-12-05","reference":"REF-1","notes":"Received payment"}` | `201 {"id":21,"amount":100,...}` | Admin / Bookkeeper |
+| POST | `/api/loans/<id>/payments` | Manual entry; `{"amount":100,"paid_on":"2026-12-05","notes":"Received payment"}` | `201 {"id":21,"amount":100,...}` | Admin / Bookkeeper |
 | POST | `/api/schedule` | Preview; `{"principal":10000,"annual_rate":12,"months":12,"start_date":"2026-12-05"}` | `200 {"monthly_payment":888.49,"schedule":[...],...}` | Public session + CSRF |
-| GET / POST | `/api/members/<id>/shares` | Read capital ledger / post `{entry_type,amount,posted_on,reference,notes}` | `200` ledger / `201`, `409` if overdrawn | Admin/Bookkeeper post; staff or owning member read |
+| GET / POST | `/api/members/<id>/shares` | Read capital ledger / post `{entry_type,amount,posted_on,notes,submission_id}` | `200` ledger / `201`, `409` if overdrawn | Admin/Bookkeeper post; staff or owning member read |
 | GET / POST | `/api/loan-applications` | Own/all requests / loan body above | `200 {data:[...]}` / `201 {id,status:pending}` | Staff/owning member read; member or Admin submit |
 | GET | `/api/loan-applications/<id>` | One request and decision | `200 {...}` | Staff / owning member |
 | POST | `/api/loan-applications/<id>/review` | `{decision,decision_note,annual_rate,term_months,start_date}`; approval terms optional | `200 {status,loan_id}`; duplicate review `409` | Admin / Loan Officer |
@@ -345,7 +345,7 @@ python -m scripts.smoke_server
 python -m pytest -q
 ```
 
-The updated runtime passed **94 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
+The updated runtime passed **105 unittest tests**, including additive hosted-data preservation, collision rollback and interruption recovery. Coverage also includes every stage's positive/negative/boundary behavior, inherited and overridden methods, monetary invariants, month-end dates, custom exceptions, role/ownership restrictions, CRUD, new-user login, duplicate references, settlement, pipeline logs, holiday failures, checkout amounts and verified/idempotent callbacks. External calls in unit tests are mocked; no unittest requires internet access. CI also runs pytest on Python 3.11 and 3.14.
 
 The [first actual GitHub Actions run](https://github.com/leejitromero/elec4-cs21-cooperative-loan/actions/runs/47624645704) passed on Python 3.11 and 3.14: unittest, pytest, asset build, comparison tests, pipeline, clean/presentation preflight and the Waitress smoke check. This is CI proof; it is not deployment or a provider transaction.
 
@@ -414,3 +414,14 @@ The owner confirmed the account-to-name mapping on 9 December 2026. All three ac
 The role upgrade and teammate documentation commits are integrated in [PR #2](https://github.com/leejitromero/elec4-cs21-cooperative-loan/pull/2). A genuine teammate review is still required before merge. Follow the review checklist and timed defense rehearsal in [the complete guide](LOCAL_SETUP_AND_DEPLOYMENT.md#19-final-submission-and-team-review).
 
 Live role evidence: [release results](docs/role-release-results.json), [hosted login/permission checks](docs/hosted-role-results.json), [preservation audit](docs/role-preservation-results.json). The owner-approved CLI release is live; main will receive the updated roles after review and merge.
+
+
+## Automatic references and loan balance activity
+
+- New manual payments receive a server-generated `PAY-YYYYMMDD-<unique suffix>` reference; share-capital entries receive `SH-YYYYMMDD-<unique suffix>`. Reference fields are removed from both forms. Client-provided manual references are ignored. Existing references and verified Xendit provider references are preserved.
+- My loan accounts and each loan detail show a dated **+ Loan / − Payment** activity table with a running contract balance. The opening loan movement includes principal plus full scheduled interest, matching the existing calculation model; it does not charge extra interest. Share capital and pending applications stay separate. Status/search filters limit the activity shown on the loan-list page.
+- Browser forms include a random `submission_id` so a lost response/repeated click cannot post the same payment or capital entry twice. An exact replay returns the original result/reference; changing the amount, target account, posting type or actor with that same ID is rejected. This applies atomically with the ledger write. Independent REST clients should supply a fresh UUID submission ID for each new posting and reuse it only for a retry; omitting it creates a new posting on every request.
+- `GET /api/loans/<id>` now includes `activity` (`kind`, `sign`, `amount`, `reference`, `running_balance`) for the owning member or authorized staff. The list API keeps summary rows compact. No existing loan, payment, password or reference is rewritten.
+- New technical table: `posting_submissions`, storing request fingerprints and original results for safe retries. It is not a new financial ledger and is not filled with sample money. Back up the database and add this table before deploying to the hosted runtime, where initialization is intentionally disabled.
+
+**Demo:** Bookkeeper opens an approved loan -> enters amount/date -> Post ledger payment -> generated reference and **− Payment** appear -> Member opens My loan accounts and sees the updated running balance. For example, a PHP 12,000 zero-interest loan shows **+ PHP 12,000**, a PHP 1,000 payment shows **? PHP 1,000**, and the remaining balance is **PHP 11,000**.

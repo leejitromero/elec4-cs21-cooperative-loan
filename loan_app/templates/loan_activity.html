@@ -1,0 +1,10 @@
+{% from 'macros.html' import icon %}
+<section class="card loan-activity" aria-label="Loan and payment activity">
+  <div class="cardhead"><div><p class="eyebrow">FOLLOW YOUR BALANCE</p><h2>Loan &amp; payment activity</h2><p class="hint">For the loan accounts shown on this page.</p></div><div class="activity-balance"><small>Remaining contract balance</small><strong>{{balance|peso}}</strong></div></div>
+  <div class="movement-legend"><span class="movement increase">+ Loan</span><span>Adds principal + scheduled interest</span><span class="movement decrease">− Payment</span><span>Reduces the contract balance</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Date / reference</th><th>Activity</th><th>Loan / member</th><th>Balance change</th><th>Running balance</th><th>Notes</th></tr></thead><tbody>
+  {% for entry in activity %}<tr data-movement="{{entry.kind}}"><td>{{entry.date}}<span class="table-sub mono">{{entry.reference}}</span></td><td><span class="movement {{'increase' if entry.kind=='loan' else 'decrease'}}">{{entry.sign}} {{entry.label}}</span><span class="table-sub">{{'Adds to balance' if entry.kind=='loan' else 'Reduces balance'}} · {{entry.source}}</span></td><td><a class="table-title" href="{{url_for('web.loan_detail',loan_id=entry.loan_id)}}">LN-{{'%04d'|format(entry.loan_id)}}</a><span class="table-sub">{{entry.name}} · {{entry.member_no}}</span></td><td class="number movement-amount {{'increase-text' if entry.kind=='loan' else 'decrease-text'}}">{{entry.sign}} {{entry.amount|peso}}</td><td class="number">{{entry.running_balance|peso}}</td><td>{{entry.notes or '—'}}</td></tr>
+  {% else %}<tr><td colspan="6"><div class="empty">No loan activity yet. An approved loan appears as + Loan; posted payments appear as − Payment.</div></td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="table-note">This follows the existing contract-balance model: principal + full scheduled interest − recorded payments. Entries follow their effective dates; backdated payments appear on their payment date. Pending applications and share capital do not change this balance.</p>
+</section>

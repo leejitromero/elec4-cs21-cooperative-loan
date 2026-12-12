@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import create_app
+from loan_app.clock import today
 from loan_app.db import connect, migrate_roles
 from scripts.seed import seed_staff_samples, OFFICER_NAMES
 from tests.support import AppCase
@@ -18,7 +19,7 @@ class RoleTests(AppCase):
         self.assertEqual(result.status_code, 201)
         member_id = result.json['id']
         self.assertEqual(self.mutate(f'/api/members/{member_id}/shares', {
-            'entry_type': 'contribution', 'amount': 500, 'posted_on': '2026-12-09'}).status_code, 201)
+            'entry_type': 'contribution', 'amount': 500, 'posted_on': today().isoformat()}).status_code, 201)
         self.login('member', email=NEW_MEMBER['email'], password=NEW_MEMBER['password'])
         response = self.mutate('/api/loan-applications', dict(NEW_LOAN, member_id=member_id))
         self.assertEqual(response.status_code, 201)

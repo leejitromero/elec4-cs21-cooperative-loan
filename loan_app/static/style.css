@@ -502,3 +502,15 @@ input[type=file]::file-selector-button { border: 0; border-radius: 6px; backgrou
   th, td { padding: 6px; font-size: 8px; }
   .page-heading, .cardhead { display: block; }
 }
+
+/* Signed movements make the existing contract balance easy to follow. */
+.movement-legend {display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 20px;font-size:12px;color:var(--muted)}
+.movement {display:inline-flex;align-items:center;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.movement.increase {background:#fff1e9;color:#944617}
+.movement.decrease {background:#e6f3e9;color:#245c35}
+.increase-text {color:#944617}.decrease-text {color:#245c35}
+.movement-amount {font-weight:600;white-space:nowrap}
+.activity-balance {text-align:right}.activity-balance small {display:block;color:var(--muted);font-size:11px}.activity-balance strong {display:block;margin-top:6px;font-size:22px}
+.automatic-reference {padding:12px 14px;border:1px solid var(--line,#dce1d7);background:#f6f8f2;border-radius:10px;margin:16px 0}.automatic-reference strong {font-size:12px}.automatic-reference p {margin:5px 0 0}
+.loan-activity td:last-child {min-width:180px;max-width:320px;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:600px){.loan-activity .cardhead{align-items:flex-start;flex-wrap:wrap}.activity-balance{text-align:left}.activity-balance strong{font-size:19px}.movement-legend{gap:8px;font-size:11px}}

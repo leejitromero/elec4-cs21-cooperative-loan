@@ -48,7 +48,7 @@ May **Edit** sa Members page para baguhin ang profile. Puwedeng i-delete lang ku
 ### Step 2 — Bookkeeper: i-record ang share capital kung may hulog
 
 1. Sa **Members**, pindutin ang **Share capital** ng tamang member.
-2. Piliin ang contribution/withdrawal. Ilagay ang amount at date; optional ang reference at notes.
+2. Piliin ang contribution/withdrawal. Ilagay ang amount at date; optional ang notes. Automatic ang reference pagkatapos ma-post.
 3. I-submit ang entry. Tingnan ang running capital balance.
 
 Hindi puwedeng lumampas ang withdrawal sa dated capital balance o maulit ang reference. Preserved ang entries. Ang share capital ay member equity; ang loan payment ay pambayad sa utang. Magkaiba sila.
@@ -84,7 +84,7 @@ Sa schedule: due date, installment, principal portion, interest portion at princ
 ### Step 6 — Admin: mag-post ng natanggap na bayad
 
 1. Mag-login bilang Bookkeeper, saka buksan ang tamang loan.
-2. Sa **Record a payment**, ilagay ang amount at payment date. Optional ang reference/notes; may unique generated reference kapag blanko.
+2. Sa **Record a payment**, ilagay ang amount at payment date. Optional ang notes; automatic at unique ang payment reference pagkatapos ma-post.
 3. Pindutin ang **Post ledger payment**.
 4. Tingnan ang bagong ledger row, total payments at nabawasang balance.
 
@@ -150,3 +150,12 @@ Para sa code explanation: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md). Para s
 Hosted passwords stay in ignored `instance/hosted-sample-credentials.txt`: line 1 Administrator/Loan Officer, line 2 Member, line 3 Bookkeeper. Existing officer passwords are retained when their role changes. Local presentation passwords are in `instance/presentation-credentials.txt` in the same order. Owner password stays separate. Never publish these files.
 
 Administrator: **Staff accounts → name, email, role, initial password → Create staff account**. Bookkeeper/Loan Officer cannot open this page or create staff through the API. Staff can read the portfolio and reports; only Bookkeeper/Admin can post capital/payments and only Loan Officer/Admin can approve or modify loans. Sign out when switching roles.
+
+
+### Plus/minus sa My Loans
+
+- **+ Loan:** nadadagdag ang principal at full scheduled interest sa contract balance.
+- **− Payment:** nababawasan ang balance kapag successfully posted na ang payment.
+- **Running balance:** natitirang contract balance pagkatapos ng bawat entry.
+- Loan approval ang gumagawa ng loan; pending applications at share capital ay hindi isinasama sa loan balance.
+- Kapag nag-error ang connection, puwedeng i-retry ang parehong form submission; hindi ito magdo-double-post. Mag-refresh muna bago baguhin ang na-post nang transaction.

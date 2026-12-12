@@ -3,6 +3,8 @@ from datetime import date
 from decimal import Decimal
 import re
 import uuid
+import hashlib
+import json
 
 from .calculations import Loan, Ledger, ValidationError, decimal_number, money
 from .clock import today
@@ -10,6 +12,68 @@ from .clock import today
 
 class ConflictError(ValueError):
     """A mutation conflicts with an existing ledger or account."""
+
+
+def transaction_reference(prefix):
+    """The server assigns readable references; historical references stay intact."""
+    return f'{prefix}-{today():%Y%m%d}-{uuid.uuid4().hex[:16].upper()}'
+
+
+def post_once(db, user_id, kind, resource_id, data, post):
+    """Replay a successful form submission without posting the money twice.
+
+    Call inside the same immediate transaction as the actual ledger write.
+    REST clients may omit submission_id; browser forms always supply one.
+    """
+    token = data.get('submission_id')
+    if 'submission_id' not in data:
+        return post()
+    try:
+        if not isinstance(token, str) or str(uuid.UUID(token)) != token.lower():
+            raise ValueError()
+        token = token.lower()
+        payload = json.dumps({k: v for k, v in data.items() if k != 'submission_id'},
+                             sort_keys=True, separators=(',', ':'), allow_nan=False)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise ValidationError('Use a valid submission ID and finite JSON values.') from exc
+    digest = hashlib.sha256(payload.encode('utf-8')).hexdigest()
+    old = db.execute('SELECT * FROM posting_submissions WHERE token=?', (token,)).fetchone()
+    if old:
+        if (old['user_id'], old['kind'], old['resource_id'], old['payload_hash']) != (user_id, kind, resource_id, digest):
+            raise ConflictError('This submission was already posted with different details. Refresh the ledger before posting again.')
+        return json.loads(old['result_json'])
+    result = post()
+    db.execute('''INSERT INTO posting_submissions(token,user_id,kind,resource_id,payload_hash,result_json)
+                  VALUES(?,?,?,?,?,?)''', (token, user_id, kind, resource_id, digest, json.dumps(result, allow_nan=False)))
+    return result
+
+
+def loan_activity(loans):
+    """Read-only contract-balance movements, ordered by effective date.
+
+    Opening amounts include the scheduled interest already used by Ledger.
+    Share capital and pending loan applications are not loan repayments.
+    """
+    events = []
+    for loan in loans:
+        reference = f'LN-{loan["id"]:04d}'
+        events.append(dict(date=loan['start_date'], kind='loan', label='Loan opened', sign='+',
+                           amount=loan['total_repayable'], reference=reference, loan_id=loan['id'],
+                           name=loan['name'], member_no=loan['member_no'], source='approved loan',
+                           notes=f'Principal {money(loan["principal"]):,.2f} + scheduled interest {money(loan["interest_total"]):,.2f}',
+                           order=(loan['start_date'], 0, loan['id'], 0)))
+        for payment in loan['payments']:
+            events.append(dict(date=payment['paid_on'], kind='payment', label='Payment received', sign='−',
+                               amount=payment['amount'], reference=payment['reference'], loan_id=loan['id'],
+                               name=loan['name'], member_no=loan['member_no'], source=payment['source'],
+                               notes=payment['notes'], order=(payment['paid_on'], 1, loan['id'], payment['id'])))
+    balance = Decimal('0')
+    events.sort(key=lambda e: e['order'])
+    for event in events:
+        balance += money(event['amount']) * (1 if event['kind'] == 'loan' else -1)
+        event['running_balance'] = float(money(balance))
+        del event['order']
+    return events
 
 
 def text_field(data, key, maximum=150, required=True):
@@ -70,12 +134,14 @@ def account(db, loan_id):
     payments = [dict(p) for p in db.execute('SELECT * FROM payments WHERE loan_id=? ORDER BY paid_on,id', (loan_id,))]
     schedule = Loan(row['member_id'], row['principal'], row['annual_rate'], row['term_months']).schedule(row['start_date'])
     ledger = Ledger(schedule, payments)
-    return dict(row, payments=payments, schedule=schedule, paid=float(ledger.paid),
+    result = dict(row, payments=payments, schedule=schedule, paid=float(ledger.paid),
                 total_repayable=float(ledger.total), balance=float(ledger.balance),
                 interest_total=float(money(ledger.total-money(row['principal']))),
                 monthly_payment=float(Loan(0, row['principal'], row['annual_rate'], row['term_months']).payment()),
                 next_payment=float(ledger.next_payment()),
                 progress=min(100, round(float(ledger.paid/ledger.total)*100, 1)))
+    result['activity'] = loan_activity([result])
+    return result
 
 
 def portfolio(db, member_id=None):
@@ -120,7 +186,8 @@ def record_payment(db, loan_id, data, source='manual'):
             raise ValueError()
     except ValueError as exc:
         raise ValidationError('Payment date must be from the loan start date through today.') from exc
-    reference = text_field(data, 'reference', 100, False) or f'MAN-{uuid.uuid4().hex[:16]}'
+    reference = (transaction_reference('PAY') if source == 'manual'
+                 else text_field(data, 'reference', 100))
     notes = text_field(data, 'notes', 250, False)
     cursor = db.execute('INSERT INTO payments(loan_id,amount,paid_on,reference,notes,source) VALUES(?,?,?,?,?,?)',
                         (loan_id, float(amount), paid_on, reference, notes, source))
@@ -174,7 +241,7 @@ def record_share(db, member_id, data, officer_id):
         balance += money(entry['amount']) * (1 if entry['entry_type'] == 'contribution' else -1)
         if balance < 0:
             raise ConflictError('Withdrawal would make the share capital negative on its posting date or a later ledger date.')
-    reference = text_field(data, 'reference', 100, False) or f'SH-{uuid.uuid4().hex[:16]}'
+    reference = transaction_reference('SH')
     db.execute('''INSERT INTO share_entries(member_id,entry_type,amount,posted_on,reference,notes,recorded_by)
                   VALUES(?,?,?,?,?,?,?)''',
                (member_id, kind, float(amount), posted_on, reference, text_field(data, 'notes', 250, False), officer_id))

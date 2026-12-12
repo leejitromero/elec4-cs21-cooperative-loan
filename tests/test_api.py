@@ -83,17 +83,21 @@ class ApiTests(AppCase):
         self.assertEqual(result.status_code, 201)
         self.assertEqual(result.json['term_months'], 12)
 
-    def test_payment_validation_duplicate_full_settlement(self):
+    def test_payment_validation_idempotent_retry_full_settlement(self):
         self.login()
         loan = self.mutate('/api/loans', NEW_LOAN).json
         url = f'/api/loans/{loan["id"]}/payments'
-        values = {'amount':1000, 'paid_on':date.today().isoformat(),'reference':'TEST-REF','notes':'Unit test'}
+        values = {'amount':1000, 'paid_on':date.today().isoformat(),'submission_id':'b81c5d11-25d2-4ca9-9c5b-ec772d3d9455','notes':'Unit test'}
         for amount in ['bad', 'NaN', -1, 12001, '0.001']:
             self.assertEqual(self.mutate(url, dict(values,amount=amount)).status_code, 400)
         self.assertEqual(self.mutate(url, dict(values,paid_on='2026-02-30')).status_code, 400)
-        self.assertEqual(self.mutate(url, values).status_code, 201)
-        self.assertEqual(self.mutate(url, values).status_code, 409)
-        self.assertEqual(self.mutate(url, dict(values,amount=11000,reference='FINAL')).status_code, 201)
+        first = self.mutate(url, values)
+        replay = self.mutate(url, values)
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(replay.status_code, 201)
+        self.assertEqual(first.json, replay.json)
+        self.assertRegex(first.json['reference'], r'^PAY-\d{8}-[A-F0-9]{16}$')
+        self.assertEqual(self.mutate(url, dict(values,amount=11000,submission_id='f372ec4b-5f04-48fb-b64c-72df6cbdb9de')).status_code, 201)
         loan = self.client.get(f'/api/loans/{loan["id"]}').json
         self.assertEqual(loan['balance'], 0)
         self.assertEqual(loan['status'], 'paid')
